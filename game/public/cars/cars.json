@@ -1,0 +1,836 @@
+{
+ "made": "2026-11-22",
+ "convention": {
+  "axes": "three.js / glTF: forward +Z, up +Y, left +X (so wheel_fl is at +X, +Z)",
+  "origin": "centre of the footprint on the ground; y = 0 is the bottom of the tyres",
+  "units": "metres. Target length 4.2 m, with width capped at 2.3 m (toon-muscle and offroad are shorter because of the cap)",
+  "nodes": "Five top-level nodes: body, wheel_fl, wheel_fr, wheel_rl, wheel_rr. Each is a plain group with position only (no rotation, scale 1); its mesh is the child <name>_mesh. The mesh node carries the decompression scale and offset, so move, spin and steer the named group, never the _mesh child.",
+  "wheels": "Each wheel group sits at the axle centre. Spin = rotation about its local X. Steer = rotation about Y (use rotation order YXZ: steer, then spin).",
+  "paint": "Set material.color on every material whose name is paint or starts with \"paint.\"",
+  "loading": "Files are meshopt-compressed with WebP textures: GLTFLoader needs setMeshoptDecoder(MeshoptDecoder) from three/addons/libs/meshopt_decoder.module.js. No Draco, no KTX2.",
+  "lighting": "Several materials are part metallic. Use a scene.environment (RoomEnvironment is enough) or they look flat.",
+  "materials": "All materials are double sided, as in the downloads."
+ },
+ "recommended_default": "box-hatch",
+ "cars": [
+  {
+   "slug": "box-hatch",
+   "file": "box-hatch.glb",
+   "kind": "boxy hot hatch, the default",
+   "title": "Hatch",
+   "author": "made for this game",
+   "licence": "own work",
+   "source_folder": "assets-src/cars/box-hatch",
+   "triangles": 20118,
+   "note": "Built at game scale (1 cm = 0.01 m), origin on the ground under the simulation's car origin; placed unscaled (EXACT in src/render/cars.ts). Front axle z +0.495 r 0.125, rear axle z -0.355 r 0.145."
+  },
+  {
+   "slug": "cartoon-sports",
+   "file": "cartoon-sports.glb",
+   "source_folder": "cartoon-sports.src",
+   "kind": "chunky cartoon hot hatch / coupe",
+   "title": "Cartoon Sports Car",
+   "author": "nirvanastudio",
+   "author_display": "Nirvana Studio (modelled by pr1me_3d)",
+   "url": "https://sketchfab.com/3d-models/cartoon-sports-car-bd149c9a899d46bfa97326934dfa769c",
+   "uid": "bd149c9a899d46bfa97326934dfa769c",
+   "licence": "CC-BY-4.0",
+   "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+   "tagged_noai": false,
+   "credit": "\"Cartoon Sports Car\" by Nirvana Studio (https://sketchfab.com/nirvanastudio), CC BY 4.0, modified. https://sketchfab.com/3d-models/cartoon-sports-car-bd149c9a899d46bfa97326934dfa769c",
+   "judged_original": "Uploader's own model: the description says it was modelled and textured by pr1me_3d in Blender 3.0 for the studio. Flat-colour materials with no textures, no badges, no brand names, no game named in title, tags or description. The account's other uploads are its own stylised vehicles and props in the same style, with no game rips.",
+   "triangles": 16224,
+   "triangles_body": 11600,
+   "file_bytes": 141160,
+   "bbox_m": {
+    "length": 4.2,
+    "width": 2.2638,
+    "height": 1.6733
+   },
+   "bbox_min": [
+    -1.1319,
+    0.0,
+    -2.1
+   ],
+   "bbox_max": [
+    1.1319,
+    1.6733,
+    2.1
+   ],
+   "scale_applied_to_source": 1.470176,
+   "wheel_radius": 0.4804,
+   "wheels": {
+    "wheel_fl": {
+     "centre": [
+      0.8993,
+      0.4803,
+      0.8091
+     ],
+     "radius": 0.4804,
+     "width": 0.4652,
+     "triangles": 1156
+    },
+    "wheel_fr": {
+     "centre": [
+      -0.8993,
+      0.4803,
+      0.8091
+     ],
+     "radius": 0.4804,
+     "width": 0.4652,
+     "triangles": 1156
+    },
+    "wheel_rl": {
+     "centre": [
+      0.8993,
+      0.4803,
+      -1.1078
+     ],
+     "radius": 0.4804,
+     "width": 0.4652,
+     "triangles": 1156
+    },
+    "wheel_rr": {
+     "centre": [
+      -0.8993,
+      0.4803,
+      -1.1078
+     ],
+     "radius": 0.4804,
+     "width": 0.4652,
+     "triangles": 1156
+    }
+   },
+   "wheelbase": 1.9169,
+   "track_front": 1.7986,
+   "track_rear": 1.7986,
+   "paint_isolated": true,
+   "paint": {
+    "materials": [
+     "paint"
+    ],
+    "how": "set material.color on every material named paint or paint.NNN",
+    "kind": "solid colour, no texture",
+    "delivered_colour_srgb": null,
+    "delivered_colour_linear": [
+     0.0188,
+     0.2467,
+     0.8442
+    ],
+    "faces_moved_to_paint": []
+   },
+   "materials": [
+    "exhaust",
+    "glass",
+    "light",
+    "number_plate",
+    "paint",
+    "spoiler",
+    "tail_light",
+    "trim_black",
+    "underbody",
+    "wheel_metal",
+    "wheel_tire"
+   ],
+   "notes": [
+    "Proportions are a caricature of a 1980s Japanese three-door hatchback. It carries no badges or names; if blendi wants zero resemblance to any real car, use rally-hatch or offroad as the default instead.",
+    "Wheels were one merged mesh in the download; split into four by position. All four are identical.",
+    "Headlights and tail lights were given an emissive colour here (the download had none).",
+    "Glass is 18% opaque, so the cabin and roll cage show through.",
+    "Paint roughness set to 0.25, metallic 0 (source used the old specular-glossiness extension)."
+   ],
+   "checked": {
+    "blender_render": true,
+    "threejs_r186_headless": true,
+    "played_in_game": false
+   }
+  },
+  {
+   "slug": "cartoon-suv",
+   "file": "cartoon-suv.glb",
+   "source_folder": "cartoon-suv.src",
+   "kind": "chunky cartoon SUV",
+   "title": "Stylized SUV Car",
+   "author": "nirvanastudio",
+   "author_display": "Nirvana Studio (modelled by pr1me_3d)",
+   "url": "https://sketchfab.com/3d-models/stylized-suv-car-b919f6125e0e42d999d27d3a8aa5c0be",
+   "uid": "b919f6125e0e42d999d27d3a8aa5c0be",
+   "licence": "CC-BY-4.0",
+   "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+   "tagged_noai": false,
+   "credit": "\"Stylized SUV Car\" by Nirvana Studio (https://sketchfab.com/nirvanastudio), CC BY 4.0, modified. https://sketchfab.com/3d-models/stylized-suv-car-b919f6125e0e42d999d27d3a8aa5c0be",
+   "judged_original": "Same author and style as cartoon-sports: the description says it was modelled and textured by pr1me_3d in Blender 3.0. Flat-colour materials, no textures, no badges or brand names on the model, no game named anywhere.",
+   "triangles": 17637,
+   "triangles_body": 13933,
+   "file_bytes": 156040,
+   "bbox_m": {
+    "length": 4.2,
+    "width": 2.0867,
+    "height": 1.8598
+   },
+   "bbox_min": [
+    -1.0345,
+    0.0,
+    -2.1
+   ],
+   "bbox_max": [
+    1.0522,
+    1.8598,
+    2.1
+   ],
+   "scale_applied_to_source": 1.146132,
+   "wheel_radius": 0.4807,
+   "wheels": {
+    "wheel_fl": {
+     "centre": [
+      0.7643,
+      0.4806,
+      1.0246
+     ],
+     "radius": 0.4807,
+     "width": 0.4475,
+     "triangles": 926
+    },
+    "wheel_fr": {
+     "centre": [
+      -0.7643,
+      0.4806,
+      1.0246
+     ],
+     "radius": 0.4807,
+     "width": 0.4475,
+     "triangles": 926
+    },
+    "wheel_rl": {
+     "centre": [
+      0.7643,
+      0.4806,
+      -0.9928
+     ],
+     "radius": 0.4807,
+     "width": 0.4475,
+     "triangles": 926
+    },
+    "wheel_rr": {
+     "centre": [
+      -0.7643,
+      0.4806,
+      -0.9928
+     ],
+     "radius": 0.4807,
+     "width": 0.4475,
+     "triangles": 926
+    }
+   },
+   "wheelbase": 2.0174,
+   "track_front": 1.5286,
+   "track_rear": 1.5286,
+   "paint_isolated": true,
+   "paint": {
+    "materials": [
+     "paint"
+    ],
+    "how": "set material.color on every material named paint or paint.NNN",
+    "kind": "solid colour, no texture",
+    "delivered_colour_srgb": null,
+    "delivered_colour_linear": [
+     0.492,
+     0.0,
+     0.0015
+    ],
+    "faces_moved_to_paint": []
+   },
+   "materials": [
+    "black",
+    "down_foam",
+    "glass",
+    "handle",
+    "interior_red",
+    "light",
+    "paint",
+    "plastic",
+    "tail_light",
+    "tires",
+    "trim_grey",
+    "under_body",
+    "wheel_metal"
+   ],
+   "notes": [
+    "The object names inside the download start with 'fortuner', so the author had a real SUV in mind as the starting shape. The delivered file has no badges and none of those names; the shape is a chibi caricature.",
+    "Wheels and rims were merged with the bumper bars in the download; split out by position.",
+    "Paint was metallic 0.62 / roughness 0.97 in the source, which reads dull; set to metallic 0 / roughness 0.25 to match cartoon-sports.",
+    "Body sits 9 mm off-centre in x (asymmetric mirrors); wheels are exactly symmetric."
+   ],
+   "checked": {
+    "blender_render": true,
+    "threejs_r186_headless": true,
+    "played_in_game": false
+   }
+  },
+  {
+   "slug": "rally-hatch",
+   "file": "rally-hatch.glb",
+   "source_folder": "rally-hatch.src",
+   "kind": "group-B style rally hot hatch",
+   "title": "Placeholder MV6 '83 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "author_display": "Daniel Zhabotinsky",
+   "url": "https://sketchfab.com/3d-models/placeholder-mv6-83-low-poly-model-d78bdfc34e024ac7926853f9ae863190",
+   "uid": "d78bdfc34e024ac7926853f9ae863190",
+   "licence": "CC-BY-4.0",
+   "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+   "tagged_noai": false,
+   "credit": "\"Placeholder MV6 '83 - Low poly model\" by Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky), CC BY 4.0, modified. https://sketchfab.com/3d-models/placeholder-mv6-83-low-poly-model-d78bdfc34e024ac7926853f9ae863190",
+   "judged_original": "Fictional car with a made-up name from the author's long series of invented cars (Asti Stradale, Sanremo, Colby, Shvan...). The description says it was 'created as a typical car for rally group B' and adds 'I unconditionally give you permission to use this model at your discretion, modify it or implement it into a digital product'. Rebuilt by the author in March 2025. Tyre text and plate are invented names.",
+   "triangles": 13088,
+   "triangles_body": 9176,
+   "file_bytes": 1754988,
+   "bbox_m": {
+    "length": 4.2,
+    "width": 2.103,
+    "height": 1.7752
+   },
+   "bbox_min": [
+    -1.0483,
+    0.0,
+    -2.1
+   ],
+   "bbox_max": [
+    1.0547,
+    1.7752,
+    2.1
+   ],
+   "scale_applied_to_source": 1.294537,
+   "wheel_radius": 0.361,
+   "wheels": {
+    "wheel_fl": {
+     "centre": [
+      0.8479,
+      0.3492,
+      1.2677
+     ],
+     "radius": 0.3492,
+     "width": 0.284,
+     "triangles": 978
+    },
+    "wheel_fr": {
+     "centre": [
+      -0.8479,
+      0.3492,
+      1.2677
+     ],
+     "radius": 0.3492,
+     "width": 0.284,
+     "triangles": 978
+    },
+    "wheel_rl": {
+     "centre": [
+      0.8593,
+      0.3728,
+      -1.1964
+     ],
+     "radius": 0.3728,
+     "width": 0.3507,
+     "triangles": 978
+    },
+    "wheel_rr": {
+     "centre": [
+      -0.8593,
+      0.3728,
+      -1.1964
+     ],
+     "radius": 0.3728,
+     "width": 0.3507,
+     "triangles": 978
+    }
+   },
+   "wheelbase": 2.4641,
+   "track_front": 1.6958,
+   "track_rear": 1.7186,
+   "paint_isolated": true,
+   "paint": {
+    "materials": [
+     "paint"
+    ],
+    "how": "set material.color on every material named paint or paint.NNN",
+    "kind": "solid colour, no texture",
+    "delivered_colour_srgb": null,
+    "delivered_colour_linear": [
+     0.0,
+     0.0545,
+     0.2582
+    ],
+    "faces_moved_to_paint": []
+   },
+   "materials": [
+    "Numberplates_Misk_U",
+    "RB1c_Tire_1k",
+    "UCB_BOTTOM_LT",
+    "UCB_Lights_and_Glass",
+    "UCB_Lights_and_Glass_Transperent",
+    "paint"
+   ],
+   "notes": [
+    "The author's badge decals were removed (64 triangles and their 2048 px texture): they are his own invented brands, but some are parodies of real marques, so they are gone to be safe.",
+    "Rear wheels are larger than the fronts (radius 0.373 m against 0.349 m), as the author built it.",
+    "Brake calipers stay on the body, so they do not steer with the front wheels (hidden behind the rims).",
+    "Paint was metallic 1.0 with clearcoat; set to metallic 0.4 / roughness 0.3 so it does not go black without an environment map. Clearcoat kept (KHR_materials_clearcoat).",
+    "Uses KHR_texture_transform, which three.js reads without setup.",
+    "Number plate reads PMV4683 with a US-style frame; swap or hide the Numberplates_Misk_U material if unwanted."
+   ],
+   "checked": {
+    "blender_render": true,
+    "threejs_r186_headless": true,
+    "played_in_game": false
+   }
+  },
+  {
+   "slug": "toon-muscle",
+   "file": "toon-muscle.glb",
+   "source_folder": "toon-muscle.src",
+   "kind": "cartoon muscle coupe, the most polished model of the set",
+   "title": "Yellow Muscle Car",
+   "author": "animanyarty",
+   "author_display": "animanyarty",
+   "url": "https://sketchfab.com/3d-models/yellow-muscle-car-b65fff8a01d34365b8f25025409f8bef",
+   "uid": "b65fff8a01d34365b8f25025409f8bef",
+   "licence": "CC-BY-4.0",
+   "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+   "tagged_noai": false,
+   "credit": "\"Yellow Muscle Car\" by animanyarty (https://sketchfab.com/animanyarty), CC BY 4.0, modified. https://sketchfab.com/3d-models/yellow-muscle-car-b65fff8a01d34365b8f25025409f8bef",
+   "judged_original": "The artist's own cartoon car (ArtStation post linked in the description, artwork/VgKPyN), a caricature that blends several classic muscle coupes rather than copying one. No badges on the body, no game named. The account has seven uploads, all its own stylised vehicles.",
+   "triangles": 109605,
+   "triangles_body": 98301,
+   "file_bytes": 864164,
+   "bbox_m": {
+    "length": 3.6605,
+    "width": 2.3,
+    "height": 1.7282
+   },
+   "bbox_min": [
+    -1.15,
+    0.0,
+    -1.8302
+   ],
+   "bbox_max": [
+    1.15,
+    1.7282,
+    1.8302
+   ],
+   "scale_applied_to_source": 0.182775,
+   "wheel_radius": 0.4044,
+   "wheels": {
+    "wheel_fl": {
+     "centre": [
+      0.9229,
+      0.4093,
+      1.0152
+     ],
+     "radius": 0.4046,
+     "width": 0.4539,
+     "triangles": 2826
+    },
+    "wheel_fr": {
+     "centre": [
+      -0.9229,
+      0.4093,
+      1.0152
+     ],
+     "radius": 0.4045,
+     "width": 0.4539,
+     "triangles": 2826
+    },
+    "wheel_rl": {
+     "centre": [
+      0.9231,
+      0.4043,
+      -1.0257
+     ],
+     "radius": 0.4043,
+     "width": 0.4538,
+     "triangles": 2826
+    },
+    "wheel_rr": {
+     "centre": [
+      -0.9231,
+      0.4043,
+      -1.0257
+     ],
+     "radius": 0.4043,
+     "width": 0.4538,
+     "triangles": 2826
+    }
+   },
+   "wheelbase": 2.0409,
+   "track_front": 1.8458,
+   "track_rear": 1.8462,
+   "paint_isolated": true,
+   "paint": {
+    "materials": [
+     "paint",
+     "paint.001",
+     "paint.002",
+     "paint.003",
+     "paint.004",
+     "paint.005",
+     "paint.006",
+     "paint.007",
+     "paint.008"
+    ],
+    "how": "set material.color on every material named paint or paint.NNN",
+    "kind": "greyscale shading texture multiplied by the colour, on the faces that carried paint",
+    "delivered_colour_srgb": [
+     255,
+     218,
+     40
+    ],
+    "delivered_colour_linear": null,
+    "faces_moved_to_paint": [
+     {
+      "source": "Toyota_yellow.003",
+      "to": "paint",
+      "faces": 9856,
+      "of": 9856
+     },
+     {
+      "source": "Toyota_yellow.004",
+      "to": "paint.001",
+      "faces": 156,
+      "of": 156
+     },
+     {
+      "source": "Toyota_yellow.005",
+      "to": "paint.002",
+      "faces": 742,
+      "of": 742
+     },
+     {
+      "source": "Toyota_Yellow_Roof.001",
+      "to": "paint.003",
+      "faces": 60,
+      "of": 60
+     },
+     {
+      "source": "Toyota_Yellow_Roof.004",
+      "to": "paint.004",
+      "faces": 105,
+      "of": 105
+     },
+     {
+      "source": "Toyota_Yellow_Roof.009",
+      "to": "paint.005",
+      "faces": 124,
+      "of": 124
+     },
+     {
+      "source": "Toyota_Yellow_Roof.010",
+      "to": "paint.006",
+      "faces": 84,
+      "of": 84
+     },
+     {
+      "source": "Toyota_Yellow_Roof.011",
+      "to": "paint.007",
+      "faces": 226,
+      "of": 226
+     }
+    ]
+   },
+   "materials": [
+    "Bamper.007",
+    "Bamper.008",
+    "Bamper.009",
+    "Bamper.010",
+    "Hole.001",
+    "Material.009",
+    "Mirorr.002",
+    "chrome",
+    "glass",
+    "hub_light",
+    "lens_tint",
+    "light",
+    "metal_dark",
+    "metal_light",
+    "number_plate",
+    "paint",
+    "paint.001",
+    "paint.002",
+    "paint.003",
+    "paint.004",
+    "paint.005",
+    "paint.006",
+    "paint.007",
+    "paint.008",
+    "rubber_dark",
+    "tail_light",
+    "tyre",
+    "wheel_metal",
+    "window_seal"
+   ],
+   "notes": [
+    "The tyre texture carried a real tyre maker's wordmark. It is NOT in the delivered file: the tyre is now a plain dark rubber material. The untouched original in toon-muscle.src still has it.",
+    "Source material names contained 'Toyota' and a misspelt tyre brand; all renamed.",
+    "Tags on the original list mustang, camaro and chevrolet as inspirations.",
+    "Paint is nine materials (paint, paint.001 ... paint.008). Eight carry a greyscale shading texture multiplied by the colour, so the roof and bonnet stripes come out as a darker tone of whatever colour is set. Set .color on all nine.",
+    "Removed from the download: a logo sign lying on the ground, headlight beam cones, tail-light and exhaust glow cards, and a duplicated hubcap on the front-right wheel.",
+    "Width is capped at 2.3 m, so this car is 3.66 m long, not 4.2 m.",
+    "Left and right wheels were up to 7 mm out of mirror in the download; made exactly symmetric.",
+    "Heaviest car: 109,605 triangles (98k in the body). Fine for one or a handful on screen; ask for a simplified copy if eight are needed at once.",
+    "Rear number plate shows two kanji (the word for warrior).",
+    "Transmission extension removed from the headlight lens material (it would cost three.js an extra pass)."
+   ],
+   "checked": {
+    "blender_render": true,
+    "threejs_r186_headless": true,
+    "played_in_game": false
+   }
+  },
+  {
+   "slug": "cyber-muscle",
+   "file": "cyber-muscle.glb",
+   "source_folder": "cyber-muscle.src",
+   "kind": "low, wide futuristic muscle car",
+   "title": "Cyberpunk Muscle Car By Jungle Jim",
+   "author": "jungle_jim",
+   "author_display": "Jungle Jim",
+   "url": "https://sketchfab.com/3d-models/cyberpunk-muscle-car-by-jungle-jim-b0b5ae9b33b34048a255c46828ade07f",
+   "uid": "b0b5ae9b33b34048a255c46828ade07f",
+   "licence": "CC-BY-4.0",
+   "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+   "tagged_noai": false,
+   "credit": "\"Cyberpunk Muscle Car By Jungle Jim\" by Jungle Jim (https://sketchfab.com/jungle_jim), CC BY 4.0, modified. https://sketchfab.com/3d-models/cyberpunk-muscle-car-by-jungle-jim-b0b5ae9b33b34048a255c46828ade07f",
+   "judged_original": "Published under the author's own name as his design, with four ready-separated wheels named FL/FR/RL/RR. No game or film named, no badges. Not tagged noai.",
+   "triangles": 20677,
+   "triangles_body": 13457,
+   "file_bytes": 3111564,
+   "bbox_m": {
+    "length": 4.2,
+    "width": 1.876,
+    "height": 1.2142
+   },
+   "bbox_min": [
+    -0.9507,
+    0.0,
+    -2.1
+   ],
+   "bbox_max": [
+    0.9253,
+    1.2142,
+    2.1
+   ],
+   "scale_applied_to_source": 2.021588,
+   "wheel_radius": 0.3254,
+   "wheels": {
+    "wheel_fl": {
+     "centre": [
+      0.7349,
+      0.3468,
+      1.3526
+     ],
+     "radius": 0.3254,
+     "width": 0.3281,
+     "triangles": 1805
+    },
+    "wheel_fr": {
+     "centre": [
+      -0.7349,
+      0.3468,
+      1.3526
+     ],
+     "radius": 0.3254,
+     "width": 0.3281,
+     "triangles": 1805
+    },
+    "wheel_rl": {
+     "centre": [
+      0.7349,
+      0.3254,
+      -1.0863
+     ],
+     "radius": 0.3254,
+     "width": 0.3281,
+     "triangles": 1805
+    },
+    "wheel_rr": {
+     "centre": [
+      -0.7349,
+      0.3254,
+      -1.0863
+     ],
+     "radius": 0.3254,
+     "width": 0.3281,
+     "triangles": 1805
+    }
+   },
+   "wheelbase": 2.4389,
+   "track_front": 1.4698,
+   "track_rear": 1.4698,
+   "paint_isolated": true,
+   "paint": {
+    "materials": [
+     "paint"
+    ],
+    "how": "set material.color on every material named paint or paint.NNN",
+    "kind": "greyscale shading texture multiplied by the colour, on the faces that carried paint",
+    "delivered_colour_srgb": [
+     0,
+     70,
+     110
+    ],
+    "delivered_colour_linear": null,
+    "faces_moved_to_paint": [
+     {
+      "source": "Body_gameasset_Mat_1",
+      "to": "paint",
+      "faces": 12349,
+      "of": 13404
+     }
+    ]
+   },
+   "materials": [
+    "body_atlas",
+    "glass",
+    "paint",
+    "wheel_fl_mat",
+    "wheel_fr_mat",
+    "wheel_rl_mat",
+    "wheel_rr_mat"
+   ],
+   "notes": [
+    "UNVERIFIED: this author names AI generators in the titles of several other uploads. This car's page does not say how it was made, so it may be AI-assisted. The body surface is a little lumpy up close and the UV layout is fragmented, which fits that. It is not a rip of anything I could recognise.",
+    "Paint was baked into one body texture. 12,349 of the 13,404 body faces were moved to a 'paint' material (greyscale shading map times colour); the rest stay on 'body_atlas' with their original colours. A few atlas faces may keep slivers of the original blue at paint edges.",
+    "Darker patches in the paint are the author's baked shading, kept as greyscale.",
+    "No glass in the rear window: a flat grey cabin floor shows through the opening.",
+    "Two small suspension forks stick out under the rear and show when the car is upside down.",
+    "Body metallic lowered from 1.0 to 0.5 so it survives without an environment map.",
+    "Lowest and narrowest car: 1.21 m tall, 1.88 m wide. Wheel radius 0.325 m.",
+    "Front axle is 21 mm higher than the rear, as authored: the front tyres float 21 mm above y = 0 when the body is level.",
+    "Wheel textures cut from 4096 to 2048 px by the optimiser."
+   ],
+   "checked": {
+    "blender_render": true,
+    "threejs_r186_headless": true,
+    "played_in_game": false
+   }
+  },
+  {
+   "slug": "offroad",
+   "file": "offroad.glb",
+   "source_folder": "offroad.src",
+   "kind": "low-poly open off-roader with roll cage and roof rack",
+   "title": "LowPoly Offroadcar",
+   "author": "nabewata9113",
+   "author_display": "Pontene",
+   "url": "https://sketchfab.com/3d-models/lowpoly-offroadcar-31eb714969f746a3973671130d270366",
+   "uid": "31eb714969f746a3973671130d270366",
+   "licence": "CC-BY-4.0",
+   "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+   "tagged_noai": false,
+   "credit": "\"LowPoly Offroadcar\" by Pontene (https://sketchfab.com/nabewata9113), CC BY 4.0, modified. https://sketchfab.com/3d-models/lowpoly-offroadcar-31eb714969f746a3973671130d270366",
+   "judged_original": "Author's own low-poly model with a hand-painted flat colour atlas; the description says 'Feel free to download, edit, and modify it as you wish'. Generic open 4x4 with no badges, no brand, no game named.",
+   "triangles": 7723,
+   "triangles_body": 5955,
+   "file_bytes": 260900,
+   "bbox_m": {
+    "length": 3.4848,
+    "width": 2.3,
+    "height": 2.076
+   },
+   "bbox_min": [
+    -1.15,
+    0.0,
+    -1.7424
+   ],
+   "bbox_max": [
+    1.15,
+    2.076,
+    1.7424
+   ],
+   "scale_applied_to_source": 1.512956,
+   "wheel_radius": 0.4438,
+   "wheels": {
+    "wheel_fl": {
+     "centre": [
+      0.7764,
+      0.4438,
+      0.9986
+     ],
+     "radius": 0.4438,
+     "width": 0.4969,
+     "triangles": 442
+    },
+    "wheel_fr": {
+     "centre": [
+      -0.7764,
+      0.4438,
+      0.9986
+     ],
+     "radius": 0.4438,
+     "width": 0.4969,
+     "triangles": 442
+    },
+    "wheel_rl": {
+     "centre": [
+      0.7764,
+      0.4438,
+      -0.5925
+     ],
+     "radius": 0.4438,
+     "width": 0.4969,
+     "triangles": 442
+    },
+    "wheel_rr": {
+     "centre": [
+      -0.7764,
+      0.4438,
+      -0.5925
+     ],
+     "radius": 0.4438,
+     "width": 0.4969,
+     "triangles": 442
+    }
+   },
+   "wheelbase": 1.5911,
+   "track_front": 1.5528,
+   "track_rear": 1.5528,
+   "paint_isolated": true,
+   "paint": {
+    "materials": [
+     "paint"
+    ],
+    "how": "set material.color on every material named paint or paint.NNN",
+    "kind": "greyscale shading texture multiplied by the colour, on the faces that carried paint",
+    "delivered_colour_srgb": [
+     211,
+     182,
+     89
+    ],
+    "delivered_colour_linear": null,
+    "faces_moved_to_paint": [
+     {
+      "source": "material",
+      "to": "paint",
+      "faces": 482,
+      "of": 7595
+     }
+    ]
+   },
+   "materials": [
+    "atlas",
+    "paint"
+   ],
+   "notes": [
+    "Each axle's two wheels were one piece with the axle in the download. The tyres were cut off the axle with a plane, so each wheel has an open ring on its inner face (hidden against the axle; visible only from underneath at close range).",
+    "Paint: 482 faces of the yellow bodywork moved to a 'paint' material (greyscale map times colour). Everything else stays on 'atlas'. The wheel hubs keep their own yellow.",
+    "Flat low-poly look, simpler than the other five.",
+    "Width capped at 2.3 m, so it is 3.48 m long and 2.08 m tall (roof rack). Spare wheel on the tailgate is part of the body.",
+    "Open cabin and exposed engine: the inside is visible from the chase camera."
+   ],
+   "checked": {
+    "blender_render": true,
+    "threejs_r186_headless": true,
+    "played_in_game": false
+   }
+  }
+ ]
+}

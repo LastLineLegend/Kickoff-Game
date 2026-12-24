@@ -1,0 +1,29 @@
+KICKOFF's art
+
+Our own art in this repository is dedicated to the public domain under CC0 1.0
+(https://creativecommons.org/publicdomain/zero/1.0/):
+
+- the stadium, its stands, roof, crowd, screens, lawns and city (game/public/stadium/, built by
+  assets-src/stadium/build_stadium.py in Blender), and the tree and shrub cards baked from the Poly Haven models
+  listed below (game/public/stadium/trees.webp);
+- the pitch's mowing pattern, its walls, glass, goals, boost pads and markings, drawn in code (game/src/render/);
+- the boxy hatch car (game/public/cars/box-hatch*.glb, built by assets-src/cars/box-hatch/ in Blender), the ball
+  (game/public/ball/, made by assets-src/ball/make_ball.py), the effects, the interface and the loading screen.
+
+The rest keeps the licence it came with, as CREDITS.md lists it:
+
+- the other cars in game/public/cars/: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), credit them
+  as CREDITS.md does;
+- the music, the sky (game/public/stadium/sky.jpg, sky_1k.hdr), the grass photographs (game/public/pitch/,
+  game/public/stadium/lawn_*.jpg) and the Poly Haven trees and shrubs: CC0 1.0;
+- the Freesound recordings and the sounds cut only from them (game/public/audio/sfx/, assets-src/audio/raw/freesound/):
+  CC0 1.0;
+- the Barlow Condensed font: SIL Open Font License 1.1.
+
+MISSING_ASSETS.md lists what the released game has that this repository doesn't (most of its sounds), and those
+files' own terms. Because the released game carries those sounds, its art is listed on Patch under a proprietary
+licence; what is in this repository is as above.
+
+Fantasy mode's panda (panda.glb) and his animations (anims.glb, sprint.glb) are not in this repository
+(MISSING_ASSETS.md) and are not offered under CC0 or any other licence. The stand-in panda that is here (fighter.glb)
+is our own art.

@@ -1,0 +1,73 @@
+/* Player banners (ui/banner.ts) and the name tags that go with them.
+   1em in a banner is a hundredth of its width: set the font size on what holds it. */
+.pb { position: relative; width: 100em; height: 27em; overflow: hidden; flex: none; text-align: left; text-transform: uppercase; }
+.pb-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pb-car { position: absolute; right: -1em; bottom: -4.6em; height: 34.5em; }
+.pb-team { position: absolute; left: 0; top: 0; bottom: 0; width: 1.6em; background: var(--side); }
+.pb-blue { --side: #2f7bff; }
+.pb-orange { --side: #ff8a1f; }
+.pb-logo { position: absolute; left: 4.6em; top: 6.2em; width: 14.6em; height: 14.6em; display: grid; place-items: center; }
+.pb-logo svg { width: 66%; height: 66%; }
+.pb-text { position: absolute; left: 23em; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1.2em; white-space: nowrap; }
+.pb-name { font-weight: 800; font-style: italic; line-height: 0.95; letter-spacing: 0; }
+.pb-title { font-size: 3em; font-weight: 700; line-height: 1; letter-spacing: 0.08em; }
+
+/* sticker pop: flat bright color, everything cut out with a white edge */
+.pb-pop { border: 0.8em solid #fff; border-radius: 2.2em; }
+.pb-pop .pb-car { right: -1.4em; bottom: -5.6em; filter: drop-shadow(0.45em 0 0 #fff) drop-shadow(-0.45em 0 0 #fff) drop-shadow(0 0.45em 0 #fff) drop-shadow(0 -0.45em 0 #fff); }
+.pb-pop .pb-logo { left: 3.6em; top: 5.4em; background: #fff; border: 0.6em solid #15131c; border-radius: 50%; transform: rotate(-9deg); color: #15131c; }
+.pb-pop .pb-text { left: 21.4em; transform: rotate(-3deg); gap: 1em; }
+.pb-pop .pb-name { color: #fff; -webkit-text-stroke: 0.17em #15131c; paint-order: stroke fill; }
+.pb-pop .pb-title { padding: 0.2em 0.5em 0.28em; background: #15131c; color: #ffe14a; }
+
+/* light trails: dark and slanted */
+.pb-trails { clip-path: polygon(3.4em 0, 100% 0, calc(100% - 3.4em) 100%, 0 100%); }
+.pb-trails .pb-team { width: 5.2em; clip-path: polygon(3.4em 0, 100% 0, 1.8em 100%, 0 100%); }
+.pb-trails .pb-logo { left: 6.6em; background: rgba(255, 255, 255, 0.09); border: 0.3em solid rgba(255, 255, 255, 0.55); transform: skewX(-7deg); color: #fff; }
+.pb-trails .pb-text { left: 24em; text-shadow: 0 0.2rem 0.8rem #050816; }
+.pb-trails .pb-name { color: #fff; }
+.pb-trails .pb-title { color: #7fe9ff; }
+
+/* retro racer: an old race poster on cream paper */
+.pb-retro { border-radius: 0.6em; }
+.pb-retro::after { content: ''; position: absolute; inset: 0; border: 0.9em solid #f3e6c8; border-radius: 0.6em; }
+.pb-retro .pb-team { z-index: 1; width: 2.2em; }
+.pb-retro .pb-logo { left: 5.2em; border-radius: 50%; background: #f3e6c8; box-shadow: inset 0 0 0 0.5em #f3e6c8, inset 0 0 0 0.9em #2b2430; color: #2b2430; }
+.pb-retro .pb-name { font-style: normal; font-weight: 700; color: #f3e6c8; }
+.pb-retro .pb-title { padding: 0.16em 0.45em 0.26em; background: #f3e6c8; color: #2b2430; }
+
+/* ---- name tags: the player's banner style, kept slim, with the team color always on them ---- */
+.kui .plate[class*='tag-'] { padding: 0; background: none; box-shadow: none; text-shadow: none; font-size: 1.25rem; font-weight: 700; line-height: 1; letter-spacing: 0.05em; }
+.plate .plate-name { display: block; }
+.plate.blue { --side: #2f7bff; --side-deep: #1f67ee; }
+.plate.orange { --side: #ff8a1f; --side-deep: #dd5f04; }
+.tag-pop .plate-name { padding: 0.08em 0.6em 0.2em; border: 0.15rem solid #fff; border-radius: 0.4em; background: var(--side-deep); font-weight: 800; font-style: italic; color: #fff; }
+.tag-trails .plate-name { padding: 0.12em 0.7em 0.26em; border-bottom: 0.28rem solid var(--side); background: rgba(8, 12, 24, 0.74); color: #fff; transform: skewX(-10deg); }
+.tag-retro .plate-name { padding: 0.12em 0.6em 0.24em; border-left: 0.7rem solid var(--side); border-radius: 0.2em; background: rgba(243, 230, 200, 0.94); color: #2b2430; }
+
+/* ---- the start of a match: everyone's banner, your side on the left as on the scoreboard ---- */
+.intro { position: absolute; left: 3rem; right: 3rem; bottom: 31%; display: flex; justify-content: space-between; align-items: flex-end; opacity: 0; transition: opacity 0.35s; }
+.intro.on { opacity: 1; }
+.intro-side { display: flex; flex-direction: column; gap: 1rem; transition: transform 0.45s var(--ease); font-size: 0.34rem; }
+.intro-side.l { transform: translateX(-4rem); }
+.intro-side.r { transform: translateX(4rem); }
+.intro.on .intro-side { transform: none; }
+
+/* ---- full time: the MVP's banner beside the score ---- */
+.end-top { display: flex; align-items: center; justify-content: center; gap: 4rem; margin: 0 0 1rem; }
+.kui .end-top .end-score { margin: 0; }
+.end-banner { display: flex; align-items: center; gap: 1.2rem; }
+.end-banner > b { font-size: 3rem; font-weight: 800; font-style: italic; letter-spacing: 0.04em; color: var(--points, var(--amber)); }
+.end-banner small { display: block; font-size: 1.5rem; }
+.end-banner > div { font-size: 0.31rem; }
+
+/* ---- the "Your player" screen ---- */
+.pn-banner { display: flex; justify-content: center; margin: 0 0 1.4rem; font-size: 0.56rem; }
+/* the rows in two columns: the banner's on the left, the name's on the right (they are stepped through downwards) */
+.kui .m-screen.center[data-screen="name"] { width: 98rem; }
+.m-screen[data-screen="name"] .m-items { display: grid; grid-template-rows: repeat(5, auto); grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 0.7rem 1.6rem; }
+.m-screen[data-screen="name"] .mi { width: auto; min-width: 0; }
+.m-screen[data-screen="name"] .mi > .sl { flex: 1; min-width: 0; margin-left: 1.6rem; }
+.m-screen[data-screen="name"] .sl-track { flex: 1; width: auto; }
+.m-screen[data-screen="name"] .m-items .mi:not(.btn) > :first-child { flex: none; }
+.m-screen[data-screen="name"] .m-items > :last-child { grid-row: 5; grid-column: 1 / -1; }

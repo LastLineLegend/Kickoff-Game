@@ -1,0 +1,28 @@
+{
+ "made": "2026-12-04",
+ "axes": "three.js / glTF: forward +Z, up +Y; feet at about y = minY",
+ "height": 1.7835,
+ "minY": 0,
+ "min": [
+  -1.1658,
+  0,
+  -0.3301
+ ],
+ "max": [
+  1.1701,
+  1.7835,
+  0.3301
+ ],
+ "hipsY": 0.8522,
+ "triangles": 18000,
+ "vertices": 16838,
+ "texture": "2048 -> 1024",
+ "clips": {
+  "idle": 6,
+  "run": 0.767,
+  "cheer": 2.967,
+  "sprint": 0.533
+ },
+ "alpha": "the colour picture's alpha is 55/255 on the sash (the team colour goes there) and 1 elsewhere",
+ "clothAlpha": 0.21568627450980393
+}

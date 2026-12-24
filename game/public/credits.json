@@ -1,0 +1,216 @@
+{
+  "sections": [
+    {
+      "title": "Cars",
+      "items": [
+        {
+          "name": "Wedge",
+          "by": "Made for this remix, with Claude's help",
+          "licence": "Original"
+        },
+        {
+          "name": "Cartoon Sports Car",
+          "by": "Nirvana Studio (modelled by pr1me_3d)",
+          "licence": "CC BY 4.0",
+          "url": "https://sketchfab.com/3d-models/cartoon-sports-car-bd149c9a899d46bfa97326934dfa769c"
+        },
+        {
+          "name": "Stylized SUV Car",
+          "by": "Nirvana Studio (modelled by pr1me_3d)",
+          "licence": "CC BY 4.0",
+          "url": "https://sketchfab.com/3d-models/stylized-suv-car-b919f6125e0e42d999d27d3a8aa5c0be"
+        },
+        {
+          "name": "Placeholder MV6 '83 - Low poly model",
+          "by": "Daniel Zhabotinsky",
+          "licence": "CC BY 4.0",
+          "url": "https://sketchfab.com/3d-models/placeholder-mv6-83-low-poly-model-d78bdfc34e024ac7926853f9ae863190"
+        },
+        {
+          "name": "Yellow Muscle Car",
+          "by": "animanyarty",
+          "licence": "CC BY 4.0",
+          "url": "https://sketchfab.com/3d-models/yellow-muscle-car-b65fff8a01d34365b8f25025409f8bef"
+        },
+        {
+          "name": "LowPoly Offroadcar",
+          "by": "Pontene",
+          "licence": "CC BY 4.0",
+          "url": "https://sketchfab.com/3d-models/lowpoly-offroadcar-31eb714969f746a3973671130d270366"
+        }
+      ]
+    },
+    {
+      "title": "Music",
+      "items": [
+        {
+          "name": "Black Diamond",
+          "by": "Joth",
+          "licence": "CC0",
+          "url": "https://opengameart.org"
+        },
+        {
+          "name": "Elevate",
+          "by": "Fupi",
+          "licence": "CC0",
+          "url": "https://opengameart.org"
+        },
+        {
+          "name": "Liquid Flame",
+          "by": "Of Far Different Nature",
+          "licence": "CC0",
+          "url": "https://opengameart.org"
+        },
+        {
+          "name": "Lost in the Snow Wave",
+          "by": "hatmix",
+          "licence": "CC0",
+          "url": "https://opengameart.org"
+        },
+        {
+          "name": "Hypnotic Chill",
+          "by": "cynicmusic",
+          "licence": "CC0",
+          "url": "https://opengameart.org"
+        }
+      ]
+    },
+    {
+      "title": "Sound",
+      "items": [
+        {
+          "name": "Field recordings from the Sonniss GDC Game Audio Bundles",
+          "by": "Sonniss and its contributing sound libraries",
+          "licence": "Sonniss GDC bundle licence (in-game use)",
+          "url": "https://sonniss.com/gameaudiogdc"
+        },
+        {
+          "name": "Ball and air-horn recordings",
+          "by": "Freesound contributors",
+          "licence": "CC0",
+          "url": "https://freesound.org"
+        }
+      ]
+    },
+    {
+      "title": "Pitch, stadium and sky",
+      "items": [
+        {
+          "name": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+          "by": "Poly Haven",
+          "licence": "CC0",
+          "url": "https://polyhaven.com"
+        },
+        {
+          "name": "Grass 008",
+          "by": "ambientCG",
+          "licence": "CC0",
+          "url": "https://ambientcg.com/view?id=Grass008"
+        },
+        {
+          "name": "Pine Sapling Medium",
+          "by": "Rob Tuytel and Rico Cilliers (Poly Haven)",
+          "licence": "CC0",
+          "url": "https://polyhaven.com/a/pine_sapling_medium"
+        },
+        {
+          "name": "Tree Small 02",
+          "by": "Rico Cilliers (Poly Haven)",
+          "licence": "CC0",
+          "url": "https://polyhaven.com/a/tree_small_02"
+        },
+        {
+          "name": "Jacaranda Tree",
+          "by": "Rob Tuytel and Rico Cilliers (Poly Haven)",
+          "licence": "CC0",
+          "url": "https://polyhaven.com/a/jacaranda_tree"
+        },
+        {
+          "name": "Island Tree 01",
+          "by": "Rob Tuytel and Rico Cilliers (Poly Haven)",
+          "licence": "CC0",
+          "url": "https://polyhaven.com/a/island_tree_01"
+        },
+        {
+          "name": "Searsia Burchellii",
+          "by": "James Ray Cock and Jenelle van Heerden (Poly Haven)",
+          "licence": "CC0",
+          "url": "https://polyhaven.com/a/searsia_burchellii"
+        },
+        {
+          "name": "Othonna Cerarioides",
+          "by": "James Ray Cock and Jenelle van Heerden (Poly Haven)",
+          "licence": "CC0",
+          "url": "https://polyhaven.com/a/othonna_cerarioides"
+        },
+        {
+          "name": "Didelta Spinosa",
+          "by": "Jenelle van Heerden (Poly Haven)",
+          "licence": "CC0",
+          "url": "https://polyhaven.com/a/didelta_spinosa"
+        },
+        {
+          "name": "Grass 004",
+          "by": "ambientCG",
+          "licence": "CC0",
+          "url": "https://ambientcg.com/view?id=Grass004"
+        },
+        {
+          "name": "Grass 001",
+          "by": "ambientCG",
+          "licence": "CC0",
+          "url": "https://ambientcg.com/view?id=Grass001"
+        }
+      ]
+    },
+    {
+      "title": "Interface",
+      "items": [
+        {
+          "name": "Barlow Condensed",
+          "by": "Jeremy Tribby",
+          "licence": "SIL Open Font Licence 1.1",
+          "url": "https://github.com/jpt/barlow"
+        }
+      ]
+    },
+    {
+      "title": "Code",
+      "items": [
+        {
+          "name": "three.js",
+          "by": "three.js authors",
+          "licence": "MIT",
+          "url": "https://threejs.org"
+        },
+        {
+          "name": "RocketSim (handling model reference)",
+          "by": "ZealanL",
+          "licence": "MIT",
+          "url": "https://github.com/ZealanL/RocketSim"
+        }
+      ]
+    },
+    {
+      "title": "Fantasy mode",
+      "items": [
+        {
+          "name": "The panda's body",
+          "by": "AI-generated (Meshy 7.1), from a picture",
+          "licence": "used in-game"
+        },
+        {
+          "name": "Run, sprint, idle and cheer clips",
+          "by": "Meshy animation library and Mixamo",
+          "licence": "used in-game"
+        },
+        {
+          "name": "Footsteps on grass (Impact Sounds)",
+          "by": "Kenney",
+          "licence": "CC0 1.0",
+          "url": "https://kenney.nl/assets/impact-sounds"
+        }
+      ]
+    }
+  ]
+}

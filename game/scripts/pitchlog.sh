@@ -1,0 +1,3 @@
+#!/bin/bash
+# pitchlog.sh <script> <frames> [eval] : prints our camera pitch change (deg), camera height and car height every 0.1 s
+node scripts/seq.mjs --name tmp --script "$1" --frames "$2" --every 9999 --log 6 --eval "${3:-window.__game.ballCam=false}" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const a=JSON.parse(s.split('\n')[0]);console.log('pitch:',a.map(x=>(x.pit+3).toFixed(1)).join(' '));console.log('yaw:  ',a.map(x=>(x.yaw).toFixed(0)).join(' '));console.log('camz: ',a.map(x=>x.cz).join(' '));console.log('carz: ',a.map(x=>x.z).join(' '));console.log('dist: ',a.map(x=>x.d).join(' '));console.log('fov:  ',a.map(x=>x.fov).join(' '))})"

@@ -1,0 +1,28 @@
+/* Ranked: the badges on the menu's boxes, and the strip with the points after a match. The badges are in rankbadge.ts. */
+.rk { display: block; width: 100%; height: 100%; overflow: visible; }
+.m-screen.tiles[data-screen='ranked'] .m-items { grid-template-columns: repeat(3, 1fr); }
+.m-screen.tiles[data-screen='ranked'] { padding: 2rem 3rem 2.4rem; }
+.m-screen.tiles[data-screen='ranked'] .m-head { margin-bottom: 1.2rem; }
+/* the badge stands over the corner of the mode's picture */
+.tiles .mi .rk-art { position: absolute; z-index: 1; right: 1.4rem; bottom: 1.2rem; width: 9.6rem; height: 9.6rem; filter: drop-shadow(0 0.2rem 0.6rem rgba(0, 0, 0, 0.6)); }
+.rk-note { margin: -0.6rem 0 1.4rem; font-size: 1.9rem; font-weight: 500; letter-spacing: 0.03em; text-transform: none; color: var(--dim); }
+
+.rk-res { display: flex; align-items: center; gap: 2rem; margin: 0 0 1.4rem; padding: 1rem 2rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.08); text-align: left; }
+.rk-res .rk-art { flex: none; width: 7.4rem; height: 7.4rem; }
+.rk-mid { flex: 1; min-width: 0; }
+.rk-top, .rk-low { display: flex; justify-content: space-between; align-items: baseline; gap: 1.4rem; white-space: nowrap; }
+.rk-top b { font-size: 2.8rem; font-weight: 700; }
+.rk-top span, .rk-low { font-size: 1.7rem; color: var(--dim); }
+.rk-bar { position: relative; height: 0.9rem; margin: 0.6rem 0; border-radius: 0.45rem; overflow: hidden; background: rgba(255, 255, 255, 0.16); }
+.rk-bar i, .rk-bar u { position: absolute; top: 0; bottom: 0; }
+.rk-bar i { left: 0; background: #fff; }
+.rk-bar u { background: var(--ok); }
+.rk-res.down .rk-bar u { background: var(--hot); }
+.rk-res strong { flex: none; min-width: 8rem; text-align: right; font-size: 4.6rem; font-weight: 700; color: var(--ok); }
+.rk-res.down strong { color: #ff8fa3; }
+.m-screen.center[data-screen='rankresult'] { width: 70rem; }
+/* full time holds the strip as well as the table: the two buttons stand side by side to make room */
+.m-screen.center[data-screen='end']:has(.rk-res) .m-items { flex-direction: row; }
+.m-screen.center[data-screen='end']:has(.rk-res) .m-items .mi { flex: 1; }
+.m-screen.center[data-screen='end'] .rk-res { margin-bottom: 1rem; padding: 0.6rem 2rem; }
+.m-screen.center[data-screen='end'] .rk-res .rk-art { width: 6.4rem; height: 6.4rem; }

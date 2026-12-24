@@ -1,0 +1,20 @@
+/* Two players on one keyboard: the two halves of the display, and the Offline screen (ui/offline.ts). */
+.hud.of-left { right: 50%; overflow: hidden; }
+.hud.of-right { left: 50%; overflow: hidden; }
+.hud .two-keys, .hud .half-line { display: none; }
+.hud.of-shared .rp-skip .live-key, .hud.of-left .bc .live-key, .hud.of-right .bc .live-key { display: none; }
+.hud.of-shared .rp-skip .two-keys, .hud.of-left .bc .two-keys.left, .hud.of-right .bc .two-keys.right { display: inline-flex; }
+/* the line between the halves (not over a replay, which fills the screen) */
+.hud.of-shared.halves .half-line { display: block; position: absolute; top: 0; bottom: 0; left: 50%; width: 0.4rem; margin-left: -0.2rem; background: #05070c; z-index: -1; }
+.hud.of-shared { isolation: isolate; }
+.hud.of-shared .sb-you { display: none; } /* both sides are someone here */
+
+.kui .m-screen.center[data-screen='offline'] { width: 84rem; }
+.of-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin: 0 0 1.6rem; }
+.of-card { padding: 1.2rem 1.8rem 1.4rem; border-radius: 0.8rem; border-top: 0.4rem solid var(--side); background: rgba(255, 255, 255, 0.06); text-align: left; }
+.of-card.blue { --side: var(--blue); }
+.of-card.orange { --side: var(--orange); }
+.of-card h2 { margin: 0 0 0.6rem; font-size: 2.6rem; font-weight: 700; }
+.of-row { display: flex; align-items: center; justify-content: space-between; height: 3.8rem; font-size: 2rem; }
+.of-keys { display: flex; gap: 0.4rem; font-size: 1.9rem; }
+.hud.gone { display: none; }

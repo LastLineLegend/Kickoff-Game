@@ -1,0 +1,81 @@
+/* Training maps: the lists, the map maker and the panel while playing one (ui/maps.ts). */
+.mp-plan { display: block; width: 100%; height: auto; }
+.mp-turf { fill: #1f5a34; stroke: #dfe9ff; stroke-width: 0.5; }
+.mp-line { fill: none; stroke: rgba(255, 255, 255, 0.28); stroke-width: 0.35; }
+.mp-goal { stroke: #dfe9ff; stroke-width: 0.5; }
+.mp-goal.blue { fill: #2f7bff; }
+.mp-goal.orange { fill: #ff8a1f; }
+.mp-piece .mp-body { fill: #8fa3c4; stroke: #e8f1ff; stroke-width: 0.3; }
+.mp-piece.wall .mp-body { fill: #c3cfe2; }
+.mp-arrow { fill: none; stroke: #16233f; stroke-width: 0.7; stroke-linecap: round; stroke-linejoin: round; }
+.mp-ring { fill: none; stroke: #ff8a1f; stroke-width: 1; stroke-linecap: round; }
+.mp-car { fill: #2f7bff; stroke: #fff; stroke-width: 0.4; stroke-linejoin: round; }
+.mp-ball { fill: #fff; stroke: #0b0e16; stroke-width: 0.4; }
+.mp-move { fill: none; stroke: #fff; stroke-width: 0.6; stroke-dasharray: 1.4 1; }
+
+/* a list of maps: each box has a small plan of the map */
+.tiles .m-items .mi.has-plan { min-width: 0; height: 19.4rem; padding: 0 1.4rem 1rem; justify-content: flex-end; font-size: 2.7rem; }
+.tiles .mi.has-plan .mp-plan { flex: 1; min-height: 0; margin: 1.2rem 0 0.5rem; }
+.tiles .mi.has-plan .mi-sub { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; font-size: 1.6rem; }
+.mp-note { margin: 0 0 1.6rem; font-size: 2rem; color: #fff; }
+
+/* one map */
+.m-screen.center[data-screen='map'] { width: 62rem; padding-top: 2.6rem; }
+.m-screen.center[data-screen='map'] h1 { font-size: 5rem; }
+.m-screen.center[data-screen='map'] .m-head { margin-bottom: 1.2rem; }
+[data-screen='map'] .mp-plan { height: 24rem; margin-bottom: 1.2rem; }
+
+/* the map maker: the plan on the left, what is picked on the right */
+.m-screen.center[data-screen='mapedit'] { display: grid; grid-template: auto 1fr / 1fr 39rem; gap: 0 2.4rem; width: min(122rem, 100vw - 3rem); height: 68rem; padding: 1.8rem 2.2rem 2rem; text-align: left; }
+.m-screen.center[data-screen='mapedit'] .m-head { grid-column: 1 / -1; margin-bottom: 1rem; }
+.m-screen.center[data-screen='mapedit'] .m-back, .m-screen.center[data-screen='map'] .m-back { display: inline-flex; position: absolute; right: 2rem; top: 1.7rem; margin: 0; }
+.m-screen.center[data-screen='mapedit'] h1 { font-size: 3.8rem; }
+.me-left { min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; }
+.me-plan { touch-action: none; }
+.me-plan .mp-plan { max-height: 48rem; }
+.me-plan [data-pick] { cursor: grab; }
+.me-plan .on .mp-body, .me-plan .on.mp-car, .me-plan .on.mp-ball { stroke: #fff; stroke-width: 0.9; }
+.me-hold { fill: #fff; stroke: #0b0e16; stroke-width: 0.4; cursor: grab; }
+.me-stem { stroke: #fff; stroke-width: 0.4; }
+.me-halo { fill: none; stroke: #fff; stroke-width: 0.35; stroke-dasharray: 1.2 0.9; }
+.me-high { font: 700 3px 'Barlow Condensed', sans-serif; fill: #fff; stroke: #0b0e16; stroke-width: 0.8; paint-order: stroke; text-anchor: middle; }
+.me-tip { min-height: 2.4rem; margin-top: 0.8rem; font-size: 1.8rem; color: #fff; }
+.m-screen[data-screen='mapedit'] .m-items { display: flex; flex-direction: column; gap: 0.6rem; }
+[data-screen='mapedit'] .m-items .mi.row { height: 4.3rem; padding: 0 1rem 0 1.5rem; gap: 1rem; font-size: 2rem; }
+[data-screen='mapedit'] .m-items .mi.btn { height: 4.3rem; font-size: 2.3rem; }
+[data-screen='mapedit'] .sl-track { width: 11rem; }
+[data-screen='mapedit'] .sl-v { width: 8.6rem; font-size: 2rem; }
+[data-screen='mapedit'] .seg-o { min-width: 0; height: 2.9rem; padding: 0 0.9rem 0.1rem; font-size: 1.7rem; }
+[data-screen='mapedit'] .m-foot { position: absolute; left: 2.2rem; right: 43.6rem; bottom: 2rem; margin: 0; padding: 0; border: 0; }
+[data-screen='mapedit'] .m-foot .mi.btn { flex: 1; }
+[data-screen='mapedit'] .mi::before { display: none; }
+
+/* while playing a map */
+.mr { position: absolute; left: 50%; top: 1.6rem; transform: translateX(-50%); isolation: isolate; text-align: center; white-space: nowrap; opacity: 0; transition: opacity 0.2s; text-shadow: var(--ink-shadow); }
+.mr.on { opacity: 1; }
+.mr::before { content: ''; position: absolute; inset: -2rem -7rem -2.6rem; z-index: -1; background: var(--soft); }
+.mr-name { font-size: 1.7rem; letter-spacing: 0.16em; }
+.mr-time { font: 300 4.6rem/1.1 var(--num); letter-spacing: 0.02em; }
+.mr-what { display: flex; justify-content: center; align-items: center; gap: 2rem; font-size: 1.7rem; }
+.mr-say { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); isolation: isolate; text-align: center; white-space: nowrap; opacity: 0; transition: opacity 0.15s; text-shadow: var(--ink-shadow); }
+.mr-say.on { opacity: 1; }
+.mr-say::before { content: ''; position: absolute; inset: -3rem -9rem; z-index: -1; background: var(--soft); }
+.mr-say b { display: block; font: italic 800 7.4rem/1 'Barlow Condensed', sans-serif; }
+.mr-say.small b { font: 600 3rem/1.1 'Barlow Condensed', sans-serif; }
+.mr-say span { font-size: 2.4rem; }
+.mr-key { position: absolute; right: 3.4rem; top: 2.4rem; display: flex; align-items: center; gap: 0.9rem; font-size: 1.6rem; letter-spacing: 0.12em; opacity: 0; text-shadow: var(--ink-shadow); }
+.mr-key.on { opacity: 1; }
+.mr-key .gp { font-size: 2.1rem; }
+.mr-key i { display: flex; align-items: center; gap: 0.9rem; margin-left: 1.4rem; font-style: normal; }
+.mr-key.slow i { color: var(--ice); }
+/* a lesson's coach, along the bottom */
+.mr-coach { position: absolute; left: 50%; bottom: 3.4rem; transform: translateX(-50%); isolation: isolate; box-sizing: border-box; width: max-content; max-width: 72rem; padding: 1rem 2.4rem; border: 1px solid var(--edge); border-radius: 1rem; background: linear-gradient(180deg, var(--menu-top), var(--menu-low)); font-size: 2.3rem; line-height: 1.45; text-align: center; text-wrap: balance; color: #fff; opacity: 0; transition: opacity 0.2s; }
+.mr-coach.on { opacity: 1; }
+.mr-coach .gp { display: inline-flex; vertical-align: middle; gap: 0.3rem; margin: 0 0.3rem; font-size: 2.3rem; }
+/* Game Maps has three rows */
+.tiles[data-screen='gamemaps'] .m-items .mi.has-plan { height: 16.2rem; }
+.mp-space { fill: #20264a; }
+.mp-way { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.7; }
+.mp-hoop { fill: none; stroke: #ff8a1f; stroke-width: 1.1; }
+.mp-from { fill: #fff; }
+.tiles .m-items .mi[data-id='new'] { height: 19.4rem; }

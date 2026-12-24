@@ -1,0 +1,61 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Builds and what they need. Builds go in a release, not in the repo.
+game/dist/
+node_modules/
+builds/
+
+# Pictures and recordings from the tools
+game/shots/
+shots/
+*.mp4
+*.log
+
+# Working folders of the asset tools (their outputs that the game uses are in game/public/)
+assets-src/**/out/
+assets-src/**/renders/
+assets-src/**/*.blend
+assets-src/**/*.blend1
+assets-src/**/*.src/
+assets-src/panda/gen/
+assets-src/trees/src/
+work/
+
+# What MISSING_ASSETS.md says to get: the Sonniss recordings, and every sound cut from them. Their licence bars
+# passing them on, so they never go in git. The sounds cut only from CC0 recordings are listed back in.
+/sonniss/
+assets-src/audio/wav/
+assets-src/audio/final/
+game/public/audio/sfx/*.opus
+!game/public/audio/sfx/ball_hit_light_*.opus
+!game/public/audio/sfx/ball_hit_medium_*.opus
+!game/public/audio/sfx/ball_hit_heavy_1.opus
+!game/public/audio/sfx/ball_bounce_*.opus
+!game/public/audio/sfx/overtime_horn.opus
+!game/public/audio/sfx/chat_ping.opus
+!game/public/audio/sfx/post_ding_*.opus
+!game/public/audio/sfx/panda_*.opus
+
+# Fantasy mode's panda and his animations: the built game has them, the repo never does (MISSING_ASSETS.md)
+game/public/panda/panda.glb
+game/public/panda/panda.json
+game/public/panda/anims.glb
+game/public/panda/sprint.glb
+
+# What the panda's body was built from (assets-src/panda/README.md)
+assets-src/panda/src/rigged.glb
+assets-src/panda/src/meshy.json
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+__pycache__/
+
+# Maps published on this computer (server/maps.ts)
+Community maps.json*
