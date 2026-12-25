@@ -7,6 +7,7 @@ import type { Controls } from '../sim/car.ts';
 import type { Settings } from './settings.ts';
 import { KICKS, type BindAction, KEY_RESERVED, PAD_RESERVED } from './binds.ts';
 import { currentPad, doubtPads, type PadView } from './pads.ts';
+import { type TouchState, drive, tilt } from './touch.ts';
 
 export type PlayerInput = {
   controls: Controls;
@@ -56,6 +57,8 @@ export class Input {
   takeTeamChatOpen(): boolean { const c = this.teamLatched; this.teamLatched = false; return c; }
   private prev = { ballCam: false, slowMo: false, reset: false, pause: false, skip: false, up: false, down: false, left: false, right: false, accept: false, back: false };
   usingPad = false;
+  usingTouch = false; // the screen was touched last (ui/touchpad.ts); a key, a click or a controller takes over again
+  touch: TouchState | null = null; // what the thumbs hold on the screen's own controls
   pair = false; // two people share this keyboard (second.ts): controllers are left out, so one cannot take a player's keys away
   padIndex = -1;
   padId = '';
@@ -100,6 +103,7 @@ export class Input {
       }
       this.keys.add(e.code);
       this.usingPad = false;
+      if (e.code) this.usingTouch = false;
       if (!e.repeat) doubtPads();
       // a chat key is caught as it goes down, however short the tap
       const B = this.bindsSeen;
@@ -128,7 +132,7 @@ export class Input {
       if (c.device === 'keys' && performance.now() - c.at > 150) this.finish('Mouse' + e.button);
     }, true);
     target.addEventListener('mousedown', (e) => {
-      if (this.capture) return;
+      if (this.capture || this.usingTouch) return; // (a browser follows a touch with a made-up click)
       this.mouse.add((e as MouseEvent).button);
       this.usingPad = false;
     });
@@ -235,7 +239,7 @@ export class Input {
       const ph = (a: BindAction): boolean => pv(a) > 0.1;
       const active = any || Math.abs(ax(0)) > 0.3 || Math.abs(ax(1)) > 0.3 || Math.abs(ax(2)) > 0.3 || Math.abs(ax(3)) > 0.3;
       // keys that drive come first: a pad takes over only while none of them is held
-      if (active && !DRIVING.some(held)) this.usingPad = true;
+      if (active && !DRIVING.some(held)) { this.usingPad = true; this.usingTouch = false; }
       if (this.usingPad) {
         const lx = dz(ax(0), s.controls.deadzone);
         const ly = dz(ax(1), s.controls.deadzone);
@@ -272,6 +276,23 @@ export class Input {
         mLeft = b(14) || ax(0) < -0.5; mRight = b(15) || ax(0) > 0.5;
         mAccept = b(0); mBack = b(1) || b(9);
       }
+    }
+
+    // ---- the controls on a touchscreen (game/touch.ts has the rules) ----
+    const t = this.usingTouch && !this.pair ? this.touch : null;
+    if (t) {
+      const b = (id: Parameters<typeof t.held.has>[0]): boolean => t.held.has(id);
+      const d = drive(t.zone, t.gas), a = tilt(t.x, t.y);
+      throttle = d.gas; // (kept in the air too, so the wheels are already turning when the car lands)
+      steer = d.steer;
+      pitch = rawY = a.y;
+      yaw = rawX = a.x;
+      roll = rawRoll = (b('rollRight') ? 1 : 0) - (b('rollLeft') ? 1 : 0);
+      c.handbrake = d.drift && !inAir;
+      c.jump = b('jump');
+      c.boost = b('boost');
+      ballCam = b('ballCam');
+      skip = t.skip;
     }
     c.throttle = throttle;
     c.steer = steer;

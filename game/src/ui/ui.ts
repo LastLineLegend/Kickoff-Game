@@ -26,6 +26,7 @@ import { sizePic } from './modepics.ts';
 import { motion } from './motion.ts';
 import { MenuInput } from './nav.ts';
 import { MouseLock } from './mouselock.ts';
+import { TouchPad } from './touchpad.ts';
 import { Onboarding } from './onboarding.ts';
 import { PARK, Showroom } from '../game/showroom.ts';
 import * as K from '../sim/consts.ts';
@@ -126,6 +127,7 @@ export class Ui implements Subsystem {
   private unfriend = ''; // the friend whose Remove was pressed once
   private blockSure = ''; // the same for a player in this match
   private marks = new Marks();
+  private touch!: TouchPad;
   private signal!: Signal;
   private netToast!: NetToast;
 
@@ -153,6 +155,7 @@ export class Ui implements Subsystem {
     this.hud = new Hud(root);
     this.chat = new Chat(root);
     this.ob = new Onboarding(root);
+    this.touch = new TouchPad(game, root);
     this.mouse = new MouseLock(game.bundle.renderer.domElement);
     this.menu = new MenuView(root, (n) => this.sfx(n));
     this.menu.onPointer = () => { game.input.usingPad = false; };
@@ -731,6 +734,8 @@ export class Ui implements Subsystem {
       // not a stored setting: the row shows what the browser says, and a refused request leaves it as it was
       { kind: 'choice', id: 'fullscreen', label: 'Fullscreen', options: ['Off', 'On'], get: () => (document.fullscreenElement ? 1 : 0), set: (i) => this.setFullscreen(i === 1) },
     ]);
+    // only on a touchscreen, so a computer's settings stay as they are
+    const touch = this.game.input.usingTouch ? group('Touch', [onOff('controls', 'oneThumb', 'One-thumb buttons')]) : [];
     // to tell a friend, who types it in under Social
     const social = this.social, friend = social ? group('Friends', [
       { kind: 'button', id: 'friendid', label: 'Your friend ID', note: social.id || 'Not connected', act: () => { if (social.id) void this.copyId(); } },
@@ -738,7 +743,7 @@ export class Ui implements Subsystem {
     return {
       id: 'settings', title: 'Settings', layout: 'settings', back: () => this.back(), hints: ['move', 'adjust', 'select', 'back'],
       items: [
-        ...camera, ...controls, ...friend, ...audio, ...video,
+        ...camera, ...controls, ...friend, ...audio, ...video, ...touch,
         reset('camera', 'Reset camera'), reset('controls', 'Reset controls'), reset('audio', 'Reset audio'), reset('video', 'Reset video'),
       ],
     };
@@ -1331,6 +1336,7 @@ export class Ui implements Subsystem {
       refreshPrompts(this.root);
     }
 
+    if (this.touch.takePause()) nav.pause = true; // the pause button on a touchscreen
     // Esc hands the mouse back, and some browsers then keep that key to themselves: either way it means pause
     if (this.mouse.takeLost() && !this.menu.visible && !this.chat.typing) {
       nav.pause = true;
@@ -1389,7 +1395,9 @@ export class Ui implements Subsystem {
     if (early && this.net?.active) this.net.leave();
     if (this.net) this.syncNet(game, dt);
     if (early) this.open('rankresult');
-    this.mouse.frame(!this.menu.visible && !this.attract && game.match.phase !== 'ended', dt);
+    const playing = !this.menu.visible && !this.attract && game.match.phase !== 'ended';
+    this.touch.frame(playing);
+    this.mouse.frame(playing && !game.input.usingTouch, dt);
     this.marks.frame(dt);
     const inPlay = !this.menu.visible;
     this.netToast.frame(dt, this.menu.visible);
