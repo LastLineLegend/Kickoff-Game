@@ -282,7 +282,7 @@ export class Input {
     const t = this.usingTouch && !this.pair ? this.touch : null;
     if (t) {
       const b = (id: Parameters<typeof t.held.has>[0]): boolean => t.held.has(id);
-      const d = drive(t.zone, t.gas), a = tilt(t.x, t.y);
+      const d = drive(t.zone, t.x, t.y, t.gas), a = tilt(t.x, t.y);
       throttle = d.gas; // (kept in the air too, so the wheels are already turning when the car lands)
       steer = d.steer;
       pitch = rawY = a.y;

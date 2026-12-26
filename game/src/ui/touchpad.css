@@ -24,9 +24,9 @@ html { touch-action: none; overscroll-behavior: none; -webkit-tap-highlight-colo
 .tp-lines { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linejoin: round; opacity: 0.75; } /* (faded together, so shared lines are not brighter) */
 .tp-ring { fill: rgba(10, 20, 46, 0.5); }
 .tp-thumb { fill: rgba(255, 255, 255, 0.85); }
-/* on the ground: the zones. In the air: one smooth joystick with a knob under the thumb */
-.tp-air, .tp-thumb { opacity: 0; }
-.tp.air .tp-air, .tp.air .tp-thumb { opacity: 1; }
+/* a knob under the thumb. On the ground: drive, reverse and the drift sides. In the air: one round joystick */
+.tp-air { opacity: 0; }
+.tp.air .tp-air { opacity: 1; }
 .tp.air .tp-zones { opacity: 0; }
 
 /* what only names a key steps aside: there are no keys, and pause is where free play's list was */

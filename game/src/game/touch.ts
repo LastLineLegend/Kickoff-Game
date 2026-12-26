@@ -4,48 +4,48 @@
 //
 // The joystick, as its designer drew it. Its middle is 0, 0; x grows to the right and y grows downwards.
 //
-//      drive left | drive | drive right
+//                    drive
 //      drift left (  circle  ) drift right
-//    reverse left | reverse | reverse right
+//                   reverse
+//
+// Drive and reverse work like a real joystick: the further the thumb goes sideways the harder the car turns, and the
+// further it is from the middle the more gas it gets. Turning hard never takes gas away.
 
 // ---- numbers to change ----
 export const NEUTRAL_CIRCLE = 27; // how big the circle in the middle is, where nothing is pressed. The joystick is about 90 wide on each side
+export const DRIFT_SIZE = 0.5; // how tall the grey drift sides are: 1 is the first version, 0.5 is half as tall. What they lose, driving and reversing get
+const STICK_FULL = 55; // how far from the middle the thumb is for full gas, and how far sideways for the hardest turn. Smaller: the car reacts more to a small move
+const STRAIGHT = 6; // this far to each side of straight ahead still drives straight
 const AIR_FULL = 78; // in the air: how far from the middle the thumb is when the car tilts as hard as it can
 const AIR_REST = 0.12; // ... and the share of that around the middle that does nothing
 const THUMB_REACH = 12; // the one-thumb setting: how far past a button's edge a thumb still presses it
 
-export type Zone = 'neutral' | 'driveLeft' | 'drive' | 'driveRight' | 'reverseLeft' | 'reverse' | 'reverseRight' | 'driftLeft' | 'driftRight';
+export type Zone = 'neutral' | 'drive' | 'reverse' | 'driftLeft' | 'driftRight';
 
-// What the joystick asks of the car on the ground. gas: 1 forwards, -1 reverse, 0 neither. steer: -1 left, 1 right.
+// What the joystick asks of the car on the ground. gas: up to 1 forwards, down to -1 in reverse. steer: -1 left, 1 right.
 export type Drive = { gas: number; steer: number; drift: boolean };
 
-export function drive(zone: Zone, gas: number): Drive {
-  let steer = 0;
-  let drift = false;
+// x and y: where the thumb is. gas: what the joystick gave a moment ago.
+export function drive(zone: Zone, x: number, y: number, gas: number): Drive {
+  const push = Math.min(1, Math.hypot(x, y) / STICK_FULL); // how far the thumb is from the middle, up to 1
+  const turn = Math.sign(x) * Math.min(1, Math.max(0, Math.abs(x) - STRAIGHT) / (STICK_FULL - STRAIGHT)); // and how far sideways
 
-  if (zone === 'drive') { gas = 1; }
-  else if (zone === 'driveLeft') { gas = 1; steer = -1; }
-  else if (zone === 'driveRight') { gas = 1; steer = 1; }
-  else if (zone === 'reverse') { gas = -1; }
-  else if (zone === 'reverseLeft') { gas = -1; steer = -1; }
-  else if (zone === 'reverseRight') { gas = -1; steer = 1; }
-  // the drift sides have no gas of their own, so gas keeps its old value: forwards after driving, reverse after reversing
-  else if (zone === 'driftLeft') { steer = -1; drift = true; }
-  else if (zone === 'driftRight') { steer = 1; drift = true; }
-  else { gas = 0; } // the circle: nothing is pressed
+  if (zone === 'drive') return { gas: push, steer: turn, drift: false };
+  if (zone === 'reverse') return { gas: -push, steer: turn, drift: false };
+  if (zone === 'neutral') return { gas: 0, steer: 0, drift: false }; // the circle: nothing is pressed
 
-  if (drift && gas === 0) gas = 1; // straight from the circle, or the first touch: there is no old gas to keep, so drive
-  return { gas, steer, drift };
+  // the drift sides: the hardest turn, and all the gas of the kind the thumb came from: reverse after reversing, forwards
+  // after driving (or when there is no old gas to keep: straight from the circle, or the first touch)
+  return { gas: gas < 0 ? -1 : 1, steer: zone === 'driftLeft' ? -1 : 1, drift: true };
 }
 
 // ---- the joystick's shape (ui/touchpad.ts draws these same curves) ----
 // The edge between the driving part and a drift side, and between a drift side and the reversing part: two curves out
 // from the middle, each given by its end and the two points that bend it.
 type Curve = readonly [number, number, number, number, number, number];
-export const TOP_EDGE: Curve = [26, -12, 85, -34, 85, -74];
-export const LOW_EDGE: Curve = [24, 8, 75, 26, 75, 62];
-export const TOP_SPLIT = [36, -108] as const; // the line between drive and drive right ends here
-export const LOW_SPLIT = [32, 95] as const;
+const tall = (y: number): number => y * DRIFT_SIZE;
+export const TOP_EDGE: Curve = [26, tall(-12), 85, tall(-34), 85, tall(-74)];
+export const LOW_EDGE: Curve = [24, tall(8), 75, tall(26), 75, tall(62)];
 
 // how far down a curve is, x to the side of the middle (straight on past its end)
 function edgeAt([x1, y1, x2, y2, x3, y3]: Curve, x: number): number {
@@ -58,16 +58,10 @@ function edgeAt([x1, y1, x2, y2, x3, y3]: Curve, x: number): number {
 
 export function zoneAt(x: number, y: number): Zone {
   if (Math.hypot(x, y) < NEUTRAL_CIRCLE) return 'neutral';
-  const right = x > 0, side = Math.abs(x);
-  if (y < edgeAt(TOP_EDGE, side)) {
-    if (side < (-y * TOP_SPLIT[0]) / -TOP_SPLIT[1]) return 'drive';
-    return right ? 'driveRight' : 'driveLeft';
-  }
-  if (y > edgeAt(LOW_EDGE, side)) {
-    if (side < (y * LOW_SPLIT[0]) / LOW_SPLIT[1]) return 'reverse';
-    return right ? 'reverseRight' : 'reverseLeft';
-  }
-  return right ? 'driftRight' : 'driftLeft';
+  const side = Math.abs(x);
+  if (y < edgeAt(TOP_EDGE, side)) return 'drive';
+  if (y > edgeAt(LOW_EDGE, side)) return 'reverse';
+  return x > 0 ? 'driftRight' : 'driftLeft';
 }
 
 // In the air it is a smooth joystick: the further from the middle, the harder the car tilts, up to 1 each way.

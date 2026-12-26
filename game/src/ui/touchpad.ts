@@ -5,7 +5,7 @@
 import './touchpad.css';
 import type { Game } from '../game/game.ts';
 import { doubtPads } from '../game/pads.ts';
-import { type ButtonId, LOW_EDGE, LOW_SPLIT, NEUTRAL_CIRCLE, type Spot, TOP_EDGE, TOP_SPLIT, type TouchState, type Zone, drive, noTouch, pressedAt, zoneAt } from '../game/touch.ts';
+import { type ButtonId, DRIFT_SIZE, LOW_EDGE, NEUTRAL_CIRCLE, type Spot, TOP_EDGE, type TouchState, type Zone, drive, noTouch, pressedAt, zoneAt } from '../game/touch.ts';
 
 // Where everything is, on a screen 844 wide and 390 high (a phone on its side); other screens scale it.
 // left or right: from that side of the screen to the middle of the control. low or top: from the bottom or the top.
@@ -27,19 +27,16 @@ const IDS = Object.keys(BUTTONS) as ButtonId[];
 type Flip = 1 | -1;
 const curve = (c: typeof TOP_EDGE, f: Flip): string => `C${c[0] * f} ${c[1]} ${c[2] * f} ${c[3]} ${c[4] * f} ${c[5]}`;
 const back = (c: typeof TOP_EDGE, f: Flip): string => `C${c[2] * f} ${c[3]} ${c[0] * f} ${c[1]} 0 0`;
-const topCap = (f: Flip): string => `C${85 * f}-98 ${62 * f}-105 ${TOP_SPLIT[0] * f} ${TOP_SPLIT[1]}`;
-const lowCap = (f: Flip): string => `C${75 * f} 86 ${54 * f} 93 ${LOW_SPLIT[0] * f} ${LOW_SPLIT[1]}`;
-const topMid = (f: Flip): string => `Q0-112 ${TOP_SPLIT[0] * f} ${TOP_SPLIT[1]}`;
-const lowMid = (f: Flip): string => `Q0 98 ${LOW_SPLIT[0] * f} ${LOW_SPLIT[1]}`;
-const side = (f: Flip): string => `C${97 * f}-40 ${93 * f} 28 ${75 * f} 62`;
+const topCap = (f: Flip): string => `C${85 * f}-98 ${62 * f}-105 ${36 * f}-108`; // from the drift side's top to the top of the joystick
+const topDown = `C62-105 85-98 ${TOP_EDGE[4]} ${TOP_EDGE[5]}`; // ... and back down on the right
+const lowCap = (f: Flip): string => `C${75 * f} 86 ${54 * f} 93 ${32 * f} 95`;
+const lowUp = `C54 93 75 86 ${LOW_EDGE[4]} ${LOW_EDGE[5]}`;
+const side = (f: Flip): string => `C${97 * f} ${-40 * DRIFT_SIZE} ${93 * f} ${28 * DRIFT_SIZE} ${LOW_EDGE[4] * f} ${LOW_EDGE[5]}`;
 const ZONES: [Zone, string][] = [
-  ['drive', `M0 0L${-TOP_SPLIT[0]} ${TOP_SPLIT[1]}${topMid(1)}Z`],
-  ['reverse', `M0 0L${-LOW_SPLIT[0]} ${LOW_SPLIT[1]}${lowMid(1)}Z`],
-  ...([[-1, 'Left'], [1, 'Right']] as const).flatMap(([f, n]): [Zone, string][] => [
-    [`drive${n}`, `M0 0${curve(TOP_EDGE, f)}${topCap(f)}Z`],
-    [`reverse${n}`, `M0 0${curve(LOW_EDGE, f)}${lowCap(f)}Z`],
-    [`drift${n}`, `M0 0${curve(TOP_EDGE, f)}${side(f)}${back(LOW_EDGE, f)}Z`],
-  ]),
+  ['drive', `M0 0${curve(TOP_EDGE, -1)}${topCap(-1)}Q0-112 36-108${topDown}${back(TOP_EDGE, 1)}Z`],
+  ['reverse', `M0 0${curve(LOW_EDGE, -1)}${lowCap(-1)}Q0 98 32 95${lowUp}${back(LOW_EDGE, 1)}Z`],
+  ...([[-1, 'Left'], [1, 'Right']] as const).map(([f, n]): [Zone, string] =>
+    [`drift${n}`, `M0 0${curve(TOP_EDGE, f)}${side(f)}${back(LOW_EDGE, f)}Z`]),
 ];
 const BOX = [-100, -124, 200, 236]; // the picture's own left, top, width and height
 
@@ -176,7 +173,7 @@ export class TouchPad {
       const s = this.stick, t = this.state;
       t.x = (f.x - s.x) / s.k; t.y = (f.y - s.y) / s.k;
       t.zone = zoneAt(t.x, t.y);
-      t.gas = drive(t.zone, t.gas).gas;
+      t.gas = drive(t.zone, t.x, t.y, t.gas).gas;
     } else {
       const one = this.game.settings.controls.oneThumb;
       const was = f.ids;
@@ -238,7 +235,7 @@ export class TouchPad {
     for (const id of IDS) this.nodes.get(id)?.classList.toggle('down', t.held.has(id));
     this.nodes.get('ballCam')?.classList.toggle('lit', g.ballCam);
     for (const [z] of ZONES) this.nodes.get(z)?.classList.toggle('down', t.zone === z);
-    const far = Math.max(1, Math.hypot(t.x, t.y) / 80);
+    const far = Math.max(1, Math.hypot(t.x, t.y) / (air ? 80 : 95)); // the knob stays on the joystick;
     this.root.querySelector('.tp-thumb')?.setAttribute('transform', `translate(${t.x / far} ${t.y / far})`);
   }
 }
