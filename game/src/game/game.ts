@@ -919,7 +919,9 @@ export class Game {
     B.ball.visible = !this.world.ballGone;
     B.ballShadow.visible = !this.world.ballGone;
     const chaser = this.world.play.chaser;
-    B.ball.userData.side = chaser < 0 ? null : chaser === 0 ? -1 : 1; // Homing Ball: its dots are the colour of the team it flies for (render/ball.ts)
+    const homing = this.world.rules.mode === 'homing'; // Homing Ball: it glows all over in the colour of the team it flies for, white until it is hit (render/ball.ts)
+    B.ball.userData.homing = homing;
+    B.ball.userData.side = !homing ? null : chaser < 0 ? 0 : chaser === 0 ? -1 : 1;
     B.ball.scale.setScalar(this.world.rules.ballRadius / K.BALL.radius); // as big as this match's rules make it
     B.ball.position.set(bp.x * SIM_TO_M, bp.z * SIM_TO_M, bp.y * SIM_TO_M);
     setTurn(B.ball.quaternion, poseRotTo(this.ballPrev.quat, this.ballCur.quat, alpha, ballRot));

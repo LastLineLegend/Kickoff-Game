@@ -20,7 +20,7 @@ import { type Match, type MatchPhase, type MatchState } from '../game/match.ts';
 import { AWARD_KINDS } from '../game/stats.ts';
 import type { Reader, Writer } from './bytes.ts';
 
-export const WIRE_VERSION = 6; // 2: the match carries player stats and awards; 3: a longer clock; 4: what the mode remembers; 5: the neon arena; 6: the beach court, and Homing Ball that serves and turns round
+export const WIRE_VERSION = 7; // 2: the match carries player stats and awards; 3: a longer clock; 4: what the mode remembers; 5: the neon arena; 6: the beach court, and Homing Ball that serves and turns round; 7: and eases into its curve
 export const MAX_CARS = 8; // four a side
 
 // ---- step-counted timers, exact both ways ----
@@ -271,7 +271,7 @@ function putWorld(w: Writer, world: World): void {
 // what the mode remembers (sim/play.ts): only what that mode uses
 function putPlay(w: Writer, world: World): void {
   const p = world.play;
-  if (p.mode === 'homing') { w.i8(p.chaser); w.u16(Math.min(65535, p.rally)); }
+  if (p.mode === 'homing') { w.i8(p.chaser); w.u16(Math.min(65535, p.rally)); w.f32(p.eased); }
   if (p.mode === 'volleyball' || p.mode === 'homing') w.u8(world.serve);
   if (p.mode === 'floor') {
     w.u8(p.armed ? 1 : 0);
@@ -280,7 +280,7 @@ function putPlay(w: Writer, world: World): void {
 }
 function getPlay(r: Reader, world: World): void {
   const p = world.play;
-  if (p.mode === 'homing') { p.chaser = r.i8() as -1 | 0 | 1; p.rally = r.u16(); }
+  if (p.mode === 'homing') { p.chaser = r.i8() as -1 | 0 | 1; p.rally = r.u16(); p.eased = r.f32(); }
   if (p.mode === 'volleyball' || p.mode === 'homing') world.serve = r.u8() === 1 ? 1 : 0;
   if (p.mode === 'floor') {
     p.armed = r.u8() === 1;

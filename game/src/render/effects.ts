@@ -31,6 +31,7 @@ import { Glows, Ribbons } from './fx/sprites.ts';
 import { Skids } from './fx/skids.ts';
 import { SPR, makeAtlas, makeNoiseTexture, prepareAtlas, rng } from './fx/textures.ts';
 import { prepareBoostAtlas } from './fx/boostatlas.ts';
+import { TRAIL } from './ball.ts';
 import { breathe } from './warm.ts';
 
 // the effects' generated pictures, made a piece at a time before the effects start (so loading never freezes the page)
@@ -51,6 +52,7 @@ const BALL_R = BALL.radius * S; // the normal ball's; `big` below is how many ti
 const BALL_RIBBON = MAX_CARS * 2;
 // then four per car: a dodge's wisps, one from each corner of the body
 const WISP = BALL_RIBBON + 1;
+const WHITE = [0.85, 0.92, 1.0];
 const K_FLIP_T = 0.65; // the dodge's spin time (sim/consts.ts FLIP_TORQUE_TIME)
 
 type Palette = TeamColors & { flameA: readonly number[]; flameB: readonly number[]; trail: readonly number[] };
@@ -727,16 +729,21 @@ export class Effects implements Subsystem {
       // the trail takes a tint from whoever touched the ball last
       const last = world.ballLastTouch.car >= 0 ? world.cars[world.ballLastTouch.car] : null;
       const T = last ? TEAM[last.team] : null;
-      const tr = T ? 0.5 + T.bright[0] * 0.55 : 1, tg = T ? 0.5 + T.bright[1] * 0.55 : 1, tb = T ? 0.5 + T.bright[2] * 0.55 : 1;
+      let tr = T ? 0.5 + T.bright[0] * 0.55 : 1, tg = T ? 0.5 + T.bright[1] * 0.55 : 1, tb = T ? 0.5 + T.bright[2] * 0.55 : 1;
+      // Homing Ball: a halo, and a long trail that shows the curve, in the colour of the team it flies for
+      const homing = world.rules.mode === 'homing', chaser = world.play.chaser;
+      if (homing) { const c = chaser < 0 ? WHITE : TEAM[chaser].main; tr = c[0]; tg = c[1]; tb = c[2]; }
       const ri = BALL_RIBBON;
       rb.color[ri * 3] = tr; rb.color[ri * 3 + 1] = tg; rb.color[ri * 3 + 2] = tb;
-      rb.life[ri] = 0.1 + 0.3 * k;
-      rb.width[ri] = BALL_R * 1.4 * big;
+      rb.life[ri] = homing ? TRAIL : 0.1 + 0.3 * k;
+      rb.every[ri] = homing ? Math.max(0.01, TRAIL / 28) : 0.01;
+      rb.core[ri] = homing ? 0.8 : 0;
+      rb.width[ri] = BALL_R * (homing ? 1.9 : 1.4) * big;
       const mx = bx - this.lastBall[0], my = by - this.lastBall[1], mz = bz - this.lastBall[2];
       const moved = Math.sqrt(mx * mx + my * my + mz * mz);
       const jumped = moved > 4; // moved by a reset, not by flying
-      rb.feed(ri, bx, by, bz, jumped ? 0 : k * 0.4, time);
-      if (visible) G.add(bx, by, bz, BALL_R * 3.3 * big, tr, tg, tb, 0.02 + 0.2 * k, SPR.glow, 0.6, 0, 1, 0);
+      rb.feed(ri, bx, by, bz, jumped || !visible ? 0 : homing ? smooth(300, 1200, sp) : k * 0.4, time);
+      if (visible) G.add(bx, by, bz, BALL_R * 3.3 * big, tr, tg, tb, homing ? 0.4 : 0.02 + 0.2 * k, SPR.glow, homing ? 0.9 : 0.6, 0, 1, 0);
       if (k > 0.02 && !jumped && wdt > 0) {
         this.ballAcc += moved;
         const o = P.reset();
