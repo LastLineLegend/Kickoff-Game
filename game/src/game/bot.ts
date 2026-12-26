@@ -603,17 +603,18 @@ function timeToStand(car: Car, x: number, y: number): number {
   const c = (dx * m[0] + dy * m[3]) / d, v = car.body.vel.x * m[0] + car.body.vel.y * m[3];
   return timeFor(Math.max(0, d - 2), Math.max(0, v * c), car.boost > 15 ? 38 : 27) + (1 - c) * 0.45 + (car.isOnGround ? 0 : 0.4);
 }
-function meetBall(world: World, car: Car, sh: Shared, spare: number): number {
+function meetBall(world: World, car: Car, sh: Shared, spare: number, skill: number): number {
   const p = sh.path, dir = car.team === 0 ? 1 : -1;
   const el = (world.tick - p.tick) * DT;
   mBest = 99;
   let least = 0.35; // failing that, wherever it is least late
   for (let i = 0; i < p.n; i += 2) {
     const t = i * PATH_DT - el, home = p.y[i] * dir + HY; // home: how far out from our goal line
-    if (t < 0.05 || p.z[i] > R + 2.4 || home < 3 || home > HY * 1.3) continue;
+    if (t < 0.05 || p.z[i] > R + (skill >= 0.4 ? 4 : 1.8) || home < 1 || home > HY * 1.3) continue;
     // from up the pitch, a touch this near our goal only helps it in
     if (home < 45 && (car.body.pos.y - p.y[i]) * dir > 3) continue;
-    const late = timeToStand(car, p.x[i], p.y[i] - dir * 3) - t;
+    const vh = Math.hypot(p.vx[i], p.vy[i]) || 1;
+    const late = timeToStand(car, p.x[i] + (p.vx[i] / vh) * 3, p.y[i] + (p.vy[i] / vh) * 3) - t;
     if (late > least) continue;
     mBest = t + Math.max(0, late) * 3; mX = p.x[i]; mY = p.y[i]; mZ = p.z[i];
     least = late;
@@ -642,12 +643,12 @@ function decideHoming(world: World, car: Car, st: State, sh: Shared, skill: numb
   if (coming) {
     for (const o of mates) {
       const person = o !== car && (sh.seen[o.id] ?? -100) < tick - 2;
-      const t = meetBall(world, o, sh, 0.25) - (sh.attacker[car.team] === o.id ? 0.25 : 0) + (person ? 0.6 : 0);
+      const t = meetBall(world, o, sh, 0.25, skill) - (sh.attacker[car.team] === o.id ? 0.25 : 0) + (person ? 0.6 : 0);
       if (t < best) { best = t; who = o.id; }
     }
     if (who >= 0) sh.attacker[car.team] = who;
     if (who === car.id) {
-      meetBall(world, car, sh, 0.25);
+      meetBall(world, car, sh, 0.25, skill);
       st.kind = MEET;
       st.T = p.tick; // (looked up afresh as it comes: execMeet)
       st.bx = mX; st.by = mY; st.bz = mZ;
@@ -662,8 +663,16 @@ function decideHoming(world: World, car: Car, st: State, sh: Shared, skill: numb
   st.kind = READY;
   let tx: number, ty: number;
   if (k === 0) {
-    const g = p.goalIndex;
-    tx = coming && g > 0 ? p.x[g] + st.noiseLat : 0;
+    let g = p.goalIndex;
+    if (coming && g > 0) {
+      // in the goal mouth, in its way, in case the other one misses
+      while (g > 0 && p.y[g] * dir + HY < 1) g--;
+      st.kind = MEET;
+      st.bx = p.x[g]; st.by = p.y[g]; st.bz = p.z[g];
+      st.useBoost = skill > 0.25;
+      return;
+    }
+    tx = 0;
     ty = -dir * (HY - 7);
   } else {
     tx = (n > 2 ? (k - 1) / (n - 2) - 0.5 : ((car.id % 2) - 0.5) * 0.6) * 60;
@@ -689,11 +698,13 @@ function execMeet(world: World, car: Car, st: State, sh: Shared, skill: number):
     if (d < near) { near = d; k = i; }
   }
   const t = Math.max(k * PATH_DT - el + st.noiseTime, 0.02);
-  const tx = p.x[k] + st.noiseLat, ty = p.y[k] - dir * 4;
+  // stand in its way: behind the spot, on the line it comes along (it comes in on a curve)
+  const vh = Math.hypot(p.vx[k], p.vy[k]) || 1, ux = p.vx[k] / vh, uy = p.vy[k] / vh;
+  const tx = p.x[k] + ux * 4 - uy * st.noiseLat, ty = p.y[k] + uy * 4 + ux * st.noiseLat;
   const d = Math.hypot(tx - pos.x, ty - pos.y);
   const fx = ball.pos.x - pos.x, fy = ball.pos.y - pos.y, f = Math.hypot(fx, fy) || 1;
   const facing = (fx * m[0] + fy * m[3]) / f;
-  if (d < 7 && facing > 0.7 && t < 0.4) { driveAt(car, st, 1, p.x[k] + st.noiseLat, p.y[k] + dir * 6, 0, 30, false, false); }
+  if (d < 7 && facing > 0.7 && t < 0.4) { driveAt(car, st, 1, p.x[k] - ux * 6 - uy * st.noiseLat, p.y[k] - uy * 6 + ux * st.noiseLat, 0, 30, false, false); }
   else if (t > timeToStand(car, tx, ty) + 0.35) shuffleTo(world, car, st, skill, tx, ty, fx / f, fy / f, 46, st.useBoost);
   else driveAt(car, st, skill, tx, ty, 0, clamp((d / t) * 1.2, 3, 46), st.useBoost && d / t > 24, d > 12, t > 0.4);
   // up for one that comes in high
