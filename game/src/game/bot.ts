@@ -600,6 +600,7 @@ let mBest = 99, mX = 0, mY = 0, mZ = 0;
 function timeToStand(car: Car, x: number, y: number): number {
   const pos = car.body.pos, m = car.body.rot, dx = x - pos.x, dy = y - pos.y, d = Math.hypot(dx, dy);
   if (d < 2) return 0;
+  if (d < 7) return d / 20; // as good as there: it only has to shuffle over, so it must not give the spot up now
   const c = (dx * m[0] + dy * m[3]) / d, v = car.body.vel.x * m[0] + car.body.vel.y * m[3];
   return timeFor(Math.max(0, d - 2), Math.max(0, v * c), car.boost > 15 ? 38 : 27) + (1 - c) * 0.45 + (car.isOnGround ? 0 : 0.4);
 }
@@ -705,8 +706,10 @@ function execMeet(world: World, car: Car, st: State, sh: Shared, skill: number):
   const fx = ball.pos.x - pos.x, fy = ball.pos.y - pos.y, f = Math.hypot(fx, fy) || 1;
   const facing = (fx * m[0] + fy * m[3]) / f;
   if (d < 7 && facing > 0.7 && t < 0.4) { driveAt(car, st, 1, p.x[k] - ux * 6 - uy * st.noiseLat, p.y[k] - uy * 6 + ux * st.noiseLat, 0, 30, false, false); }
-  else if (t > timeToStand(car, tx, ty) + 0.35) shuffleTo(world, car, st, skill, tx, ty, fx / f, fy / f, 46, st.useBoost);
-  else driveAt(car, st, skill, tx, ty, 0, clamp((d / t) * 1.2, 3, 46), st.useBoost && d / t > 24, d > 12, t > 0.4);
+  else if (t > timeToStand(car, tx, ty) + 0.35) {
+    if (d > 5) st.parked = 0; // nearly there is not there: the ball will come past just out of reach
+    shuffleTo(world, car, st, skill, tx, ty, fx / f, fy / f, 46, st.useBoost);
+  } else driveAt(car, st, skill, tx, ty, 0, clamp((d / t) * 1.2, 3, 46), st.useBoost && d / t > 24, d > 12, t > 0.4);
   // up for one that comes in high
   const rise = p.z[k] - 2.2 - BIGGER;
   if (car.isOnGround && rise > 0.3 && skill >= 0.4 && d < 6 && t <= jumps.jumpTime(Math.min(rise, jumps.reach)) + 0.03) {

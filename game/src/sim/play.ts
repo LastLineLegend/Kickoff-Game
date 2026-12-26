@@ -50,10 +50,11 @@ export const HOMING = {
   START: 2000 * CM, // its speed after the first touch
   FASTER: 250 * CM, // added by every hit after that
   MOST: 6000 * CM,
-  PULL: 6000 * CM, // how quickly it gets up to that speed
+  PULL: 6000 * CM, // how quickly it gets back to that speed after a bounce
   // *** YOUR SPOT: the curve *** Change one number at a time, save, and play.
   CURVE: 40, // how far to one side of the goal the first shot sets off, in degrees: bigger is a wider swing, 0 is none
   DIP: 0.35, // how much gravity pulls on it: 0 is not at all (it floats), 1 is as much as on everything else
+  SMOOTH: 0.5, // how gently a hit turns into the curve, in seconds: 0.1 snaps into it, 1 drifts into it (a faster ball takes less)
   // (Each shot flies along one big circle that ends in the goal. A faster ball sets off further to the side, in step with
   // its speed, so its circle is a smaller, sharper one.)
   CURVE_MOST: 65, // however fast it is: any more and it comes in along the goal line and hits the post
@@ -129,6 +130,7 @@ export type Play = {
   mode: ModeId;
   chaser: -1 | 0 | 1; // Homing Ball: the team the ball is flying for
   rally: number; //      and how many times it has been hit since the first touch
+  eased: number; //      and how far it has come from the hit into its curve: 0 just hit, 1 all the way
   armed: boolean; // Floor Break: touched since it last broke something
   popped: boolean; // touched in this very step, in the modes that ask (never true between steps, so it is not saved)
   tiles: Uint8Array; //  and each tile's state
@@ -190,7 +192,7 @@ export function makePlay(mode: ModeId): Play {
   const tiles = new Uint8Array(mode === 'floor' ? TILE_COUNT : 0);
   const closed = (): Distance => octagonDistance;
   const open = (): Distance => arenaDistance;
-  const p: Play = { mode, chaser: -1, rally: 0, armed: false, popped: false, tiles, ball: arenaDistance, car: open };
+  const p: Play = { mode, chaser: -1, rally: 0, eased: 1, armed: false, popped: false, tiles, ball: arenaDistance, car: open };
   if (mode === 'hoops') { p.ball = hoopsDistance; p.car = closed; }
   if (mode === 'volleyball') { p.ball = netDistance; p.car = (team) => ownSide[team]; }
   if (mode === 'floor') { p.ball = (x, y, z) => octagonDistance(x, y, z, floorBelow(tiles, x, y, z)); p.car = closed; }
@@ -202,6 +204,7 @@ export const goalsOpen = (mode: ModeId): boolean => mode === 'soccer' || mode ==
 export function resetPlay(p: Play): void {
   p.chaser = -1;
   p.rally = 0;
+  p.eased = 1;
   p.armed = false;
   p.popped = false;
   p.tiles.fill(WHOLE);
@@ -212,18 +215,18 @@ export function resetPlay(p: Play): void {
 export function touchPlay(p: Play, team: 0 | 1, fresh: boolean): void {
   if (p.mode === 'homing') {
     if (p.chaser >= 0 && fresh) p.rally++;
+    if (fresh || p.chaser !== team) p.eased = 0;
     p.chaser = team;
   }
   if (p.mode === 'floor' && fresh) p.armed = true;
-  if (p.mode === 'homing' || (fresh && POP[p.mode])) p.popped = true; // (Homing Ball: for as long as the car is on it)
+  if (fresh && POP[p.mode]) p.popped = true;
 }
 
 // Each step, after the ball has moved: what this mode adds to its speed.
 export function pullBall(p: Play, rules: Rules, pos: V3, vel: V3): void {
   if (rules.ballFloat !== 1) vel.z -= rules.gravity * (1 - rules.ballFloat) * DT;
   if (rules.ballAir > 0) { const k = 1 - rules.ballAir * DT; vel.x *= k; vel.y *= k; vel.z *= k; }
-  const hit = p.popped;
-  if (hit) {
+  if (p.popped) {
     p.popped = false;
     const pop = POP[p.mode];
     if (pop && pos.z < rules.ballRadius * 2.2) vel.z = Math.max(vel.z, Math.min(pop.most, Math.sqrt(vel.x * vel.x + vel.y * vel.y) * pop.share));
@@ -246,38 +249,45 @@ export function pullBall(p: Play, rules: Rules, pos: V3, vel: V3): void {
   if (p.mode !== 'homing' || p.chaser < 0) return;
   // it has come to the end wall and not gone in: now it is after the other goal
   const end = p.chaser === 0 ? 1 : -1;
-  if (end * pos.y > K.ARENA.halfY - rules.ballRadius - 25 * CM && end * vel.y <= 0) p.chaser = p.chaser === 0 ? 1 : 0;
+  if (end * pos.y > K.ARENA.halfY - rules.ballRadius - 25 * CM && end * vel.y <= 0) { p.chaser = p.chaser === 0 ? 1 : 0; p.eased = 0; }
   const s = Math.sqrt(vel.x * vel.x + vel.y * vel.y);
   const tx = -pos.x, ty = (p.chaser === 0 ? 1 : -1) * (K.ARENA.halfY + 200 * CM) - pos.y;
   const far = Math.max(1, Math.sqrt(tx * tx + ty * ty));
   const want = Math.min(HOMING.MOST, HOMING.START + HOMING.FASTER * p.rally, rules.ballMaxSpeed);
-  const step = HOMING.PULL * DT;
-  const speed = s + Math.max(-step, Math.min(step, want - s));
-  // Along the floor. `goal` is the way to the goal, `way` the way it is going, and `off` the angle between them.
+  // Just hit, it flies on the way it was hit, and eases into its new speed and its curve: slowly, then quicker, then
+  // slowly again. `part` is the share of what is left to change that this step changes.
+  let part = 1, sway = 1;
+  if (p.eased < 1) {
+    const from = p.eased * p.eased * (3 - 2 * p.eased);
+    p.eased = Math.min(1, p.eased + (DT / Math.max(DT, HOMING.SMOOTH)) * (want / HOMING.START));
+    sway = p.eased * p.eased * (3 - 2 * p.eased);
+    part = p.eased < 1 ? (sway - from) / (1 - from) : 1;
+  }
   const most = (HOMING.CURVE_MOST * Math.PI) / 180;
+  const step = HOMING.PULL * DT;
+  const speed = s + Math.max(-step, Math.min(step, (want - s) * part));
+  // Along the floor. `goal` is the way to the goal, `way` the way it is going, and `off` the angle between them.
   const goal = Math.atan2(ty, tx);
   let way = s > 0.5 ? Math.atan2(vel.y, vel.x) : goal;
-  let off = Math.atan2(Math.sin(goal - way), Math.cos(goal - way));
-  if (hit) {
-    // just hit: it sets off at least this far to the side it was hit towards
-    const least = Math.min(most, ((HOMING.CURVE * Math.PI) / 180) * (want / HOMING.START));
-    if (Math.abs(off) < least) {
-      off = Math.abs(off) < 0.02 ? (p.rally % 2 ? least : -least) : Math.sign(off) * least;
-      way = goal - off;
-    }
+  const off = Math.atan2(Math.sin(goal - way), Math.cos(goal - way));
+  // while it eases in, it swings out to at least this far to the side it was hit towards
+  const least = Math.min(most, ((HOMING.CURVE * Math.PI) / 180) * (want / HOMING.START));
+  const side = Math.abs(off) < 0.02 ? (p.rally % 2 ? 1 : -1) : Math.sign(off);
+  if (part < 1 && Math.abs(off) < least) way += (off - side * least) * part;
+  else {
+    // Exactly one circle leaves this way and passes through the goal. Turning at that circle's rate now, and at every
+    // step after, keeps the ball on it: the bend stays the same all the way in. Hit away from the goal, it first comes round.
+    if (Math.abs(off) > most) way += (Math.sign(off) * speed * DT * sway) / Math.min(TURN_BACK, far / (2 * Math.sin(most)));
+    else way += (2 * Math.sin(off) * speed * DT * sway) / Math.max(far, 6);
   }
-  // Exactly one circle leaves this way and passes through the goal. Turning at that circle's rate now, and at every step
-  // after, keeps the ball on it: the bend stays the same all the way in. Hit away from the goal, it first comes round.
-  const a = Math.max(-most, Math.min(most, off));
-  if (Math.abs(off) > most) way += (Math.sign(off) * speed * DT) / Math.min(TURN_BACK, far / (2 * Math.sin(most)));
-  else way += (2 * Math.sin(a) * speed * DT) / Math.max(far, 6);
   vel.x = Math.cos(way) * speed;
   vel.y = Math.sin(way) * speed;
   // Up and down: thrown just high enough for gravity to bring it down a little before the goal.
+  const a = Math.max(-most, Math.min(most, off));
   const along = far * (Math.abs(a) < 0.01 ? 1 : a / Math.sin(a)); // the way still to go, round the circle
   const time = Math.max(0.05, (along * (1 - Math.min(0.95, HOMING.LANDS / far))) / Math.max(speed, 1));
   const up = (HOMING.HEIGHT - pos.z) / time - (rules.gravity * HOMING.DIP * time) / 2;
-  vel.z += Math.max(-1, Math.min(1, up - vel.z));
+  vel.z += Math.max(-1, Math.min(1, (up - vel.z) * part));
 }
 const TURN_BACK = 1500 * CM; // hit away from the goal, it comes round in a circle of this size
 

@@ -2,7 +2,7 @@
 // the ball exactly, saves and online messages carry everything, and soccer is untouched. Run: node tests/modes.test.ts
 import * as K from '../src/sim/consts.ts';
 import { MODE_IDS, type ModeId, checkMode } from '../src/sim/modes.ts';
-import { touchPlay, HOOP, NET, OPEN, TILES, TILE_COUNT, isTile, tileAt, tileCentre } from '../src/sim/play.ts';
+import { pullBall, touchPlay, HOOP, NET, OPEN, TILES, TILE_COUNT, isTile, tileAt, tileCentre } from '../src/sim/play.ts';
 import { rulesFor } from '../src/sim/rules.ts';
 import { World } from '../src/sim/world.ts';
 import { Match } from '../src/game/match.ts';
@@ -96,6 +96,18 @@ for (const mode of MODE_IDS) {
   const speeds: number[] = [];
   for (let k = 0; k < 4; k++) { touchPlay(w.play, (k % 2) as 0 | 1, true); w.ball.pos = { x: 0, y: 0, z: 20 }; w.ball.vel = { x: 0, y: k % 2 ? -9 : 9, z: 0 }; for (let i = 0; i < 90; i++) w.step(); speeds.push(Math.hypot(w.ball.vel.x, w.ball.vel.y, w.ball.vel.z)); }
   check('homing: faster after every hit', speeds.every((v, i) => i === 0 || v > speeds[i - 1] + 3), speeds.map((v) => Math.round(v / CM)).join(', ') + ' cm/s');
+  // hit hard and nearly straight at the goal: it keeps the way and the speed it was hit with, and bends off from there
+  const g = make('homing'), rules = g.rules, pos = { x: 0, y: -34, z: 4 }, vel = { x: 1, y: 56, z: 8 };
+  g.play.chaser = -1;
+  touchPlay(g.play, 0, true);
+  let jolt = 0;
+  for (let i = 0; i < 60; i++) {
+    const was = { ...vel };
+    pullBall(g.play, rules, pos, vel);
+    jolt = Math.max(jolt, Math.hypot(vel.x - was.x, vel.y - was.y));
+    pos.x += vel.x / 120; pos.y += vel.y / 120;
+  }
+  check('homing: a hit eases into its curve, with no jolt', jolt < 1.5 && Math.abs(Math.atan2(vel.x, vel.y)) > 0.4, `at most ${(jolt / CM).toFixed(0)} cm/s from one step to the next`);
 }
 // ---- Hoops ----
 {
@@ -156,7 +168,7 @@ for (const mode of MODE_IDS) {
 // ---- saves ----
 for (const mode of MODE_IDS) {
   const a = make(mode, 2), b = make(mode, 2);
-  a.play.chaser = 1; a.play.rally = 4; a.play.armed = true; a.serve = 1; a.play.tiles.fill(1, 3, 9);
+  a.play.chaser = 1; a.play.rally = 4; a.play.eased = 0.4; a.play.armed = true; a.serve = 1; a.play.tiles.fill(1, 3, 9);
   a.ball.vel = { x: 9, y: 20, z: 12 };
   for (let i = 0; i < 100; i++) a.step();
   b.load(a.save());
@@ -178,7 +190,7 @@ for (const mode of MODE_IDS) {
     const w = make(mode, 2), m = new Match(), r = new Reader(4096), h = newHead();
     if (!r.fromText(text) || !readHead(r, h) || !readBody(r, h, w, m)) { bad = 'not read'; break; }
     const a = host.world;
-    const same = (): boolean => a.play.chaser === w.play.chaser && a.play.rally === w.play.rally && ((mode !== 'volleyball' && mode !== 'homing') || a.serve === w.serve) && a.play.armed === w.play.armed && a.play.tiles.every((t, i) => t === w.play.tiles[i]);
+    const same = (): boolean => a.play.chaser === w.play.chaser && a.play.rally === w.play.rally && Math.abs(a.play.eased - w.play.eased) < 1e-6 && ((mode !== 'volleyball' && mode !== 'homing') || a.serve === w.serve) && a.play.armed === w.play.armed && a.play.tiles.every((t, i) => t === w.play.tiles[i]);
     if (!same()) bad = `memory differs at ${k}`;
     if (a.ball.pos.x !== w.ball.pos.x || a.ball.vel.z !== w.ball.vel.z) bad = `ball differs at ${k}`;
   }

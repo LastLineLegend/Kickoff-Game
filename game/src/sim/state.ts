@@ -17,7 +17,7 @@ const WHEEL_N = 33;
 const CAR_N = BODY_N + CONTROLS_N * 2 + 40 + 5 + WHEEL_N * 4 + 1;
 const PAD_N = 4;
 const WORLD_N = 10;
-const PLAY_N = 4; // a mode's own memory (play.ts), then its floor tiles
+const PLAY_N = 5; // a mode's own memory (play.ts), then its floor tiles
 
 export const stateLength = (cars: number, pads: number, tiles = 0): number => WORLD_N + BODY_N + cars * CAR_N + pads * PAD_N + PLAY_N + tiles;
 
@@ -166,7 +166,7 @@ export function saveWorld(world: World, kicks: Map<number, number>, out?: Float6
     a[i++] = k === undefined ? NaN : k;
   }
   for (const p of world.pads) putPad(p);
-  a[i++] = world.play.chaser; a[i++] = world.play.rally; a[i++] = b2n(world.play.armed); a[i++] = world.serve;
+  a[i++] = world.play.chaser; a[i++] = world.play.rally; a[i++] = world.play.eased; a[i++] = b2n(world.play.armed); a[i++] = world.serve;
   for (const t of world.play.tiles) a[i++] = t;
   if (i !== n) throw new Error('save layout out of step with the simulation');
   return a;
@@ -192,7 +192,7 @@ export function loadWorld(world: World, kicks: Map<number, number>, s: Float64Ar
   }
   for (const p of world.pads) getPad(p);
   const play = world.play;
-  play.chaser = a[i++] as -1 | 0 | 1; play.rally = a[i++]; play.armed = a[i++] === 1; play.popped = false; world.serve = a[i++] as 0 | 1;
+  play.chaser = a[i++] as -1 | 0 | 1; play.rally = a[i++]; play.eased = a[i++]; play.armed = a[i++] === 1; play.popped = false; world.serve = a[i++] as 0 | 1;
   for (let k = 0; k < play.tiles.length; k++) play.tiles[k] = a[i++];
 }
 
