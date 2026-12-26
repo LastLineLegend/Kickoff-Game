@@ -51,8 +51,14 @@ export const HOMING = {
   FASTER: 250 * CM, // added by every hit after that
   MOST: 6000 * CM,
   PULL: 6000 * CM, // how quickly it gets up to that speed
-  TURN: 1.8, // radians a second at first, and more as it speeds up: higher corners more tightly
-  HEIGHT: 95 * CM, // how high in the goal it aims
+  // *** YOUR SPOT: the curve *** Change one number at a time, save, and play.
+  CURVE: 40, // how far to one side of the goal the first shot sets off, in degrees: bigger is a wider swing, 0 is none
+  DIP: 0.35, // how much gravity pulls on it: 0 is not at all (it floats), 1 is as much as on everything else
+  // (Each shot flies along one big circle that ends in the goal. A faster ball sets off further to the side, in step with
+  // its speed, so its circle is a smaller, sharper one.)
+  CURVE_MOST: 65, // however fast it is: any more and it comes in along the goal line and hits the post
+  LANDS: 600 * CM, // it comes down this far before the goal, so that there is a moment to save it
+  HEIGHT: 95 * CM, // how high it is by then
   SERVE_Y: 1700 * CM, // where it starts, from the middle: on the side of the team that gets to hit it first
 };
 
@@ -124,7 +130,7 @@ export type Play = {
   chaser: -1 | 0 | 1; // Homing Ball: the team the ball is flying for
   rally: number; //      and how many times it has been hit since the first touch
   armed: boolean; // Floor Break: touched since it last broke something
-  popped: boolean; // touched in this very step (never true between steps, so it is not saved)
+  popped: boolean; // touched in this very step, in the modes that ask (never true between steps, so it is not saved)
   tiles: Uint8Array; //  and each tile's state
   ball: Distance; // the pitch as the ball meets it
   car: (team: 0 | 1) => Distance; // and as a car's body does
@@ -209,14 +215,15 @@ export function touchPlay(p: Play, team: 0 | 1, fresh: boolean): void {
     p.chaser = team;
   }
   if (p.mode === 'floor' && fresh) p.armed = true;
-  if (fresh && POP[p.mode]) p.popped = true;
+  if (p.mode === 'homing' || (fresh && POP[p.mode])) p.popped = true; // (Homing Ball: for as long as the car is on it)
 }
 
 // Each step, after the ball has moved: what this mode adds to its speed.
 export function pullBall(p: Play, rules: Rules, pos: V3, vel: V3): void {
   if (rules.ballFloat !== 1) vel.z -= rules.gravity * (1 - rules.ballFloat) * DT;
   if (rules.ballAir > 0) { const k = 1 - rules.ballAir * DT; vel.x *= k; vel.y *= k; vel.z *= k; }
-  if (p.popped) {
+  const hit = p.popped;
+  if (hit) {
     p.popped = false;
     const pop = POP[p.mode];
     if (pop && pos.z < rules.ballRadius * 2.2) vel.z = Math.max(vel.z, Math.min(pop.most, Math.sqrt(vel.x * vel.x + vel.y * vel.y) * pop.share));
@@ -240,32 +247,39 @@ export function pullBall(p: Play, rules: Rules, pos: V3, vel: V3): void {
   // it has come to the end wall and not gone in: now it is after the other goal
   const end = p.chaser === 0 ? 1 : -1;
   if (end * pos.y > K.ARENA.halfY - rules.ballRadius - 25 * CM && end * vel.y <= 0) p.chaser = p.chaser === 0 ? 1 : 0;
-  const s = Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
-  const mouth = K.ARENA.goalHalfW * 0.65;
-  let tx = Math.max(-mouth, Math.min(mouth, pos.x)) - pos.x;
-  let ty = (p.chaser === 0 ? 1 : -1) * (K.ARENA.halfY + 200 * CM) - pos.y;
-  let tz = HOMING.HEIGHT - pos.z;
-  const l = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
-  tx /= l; ty /= l; tz /= l;
+  const s = Math.sqrt(vel.x * vel.x + vel.y * vel.y);
+  const tx = -pos.x, ty = (p.chaser === 0 ? 1 : -1) * (K.ARENA.halfY + 200 * CM) - pos.y;
+  const far = Math.max(1, Math.sqrt(tx * tx + ty * ty));
   const want = Math.min(HOMING.MOST, HOMING.START + HOMING.FASTER * p.rally, rules.ballMaxSpeed);
   const step = HOMING.PULL * DT;
   const speed = s + Math.max(-step, Math.min(step, want - s));
-  let dx = tx, dy = ty, dz = tz;
-  if (s > 0.5) {
-    // turn towards the goal, no further than TURN allows
-    const fx = vel.x / s, fy = vel.y / s, fz = vel.z / s;
-    const c = fx * tx + fy * ty + fz * tz;
-    let sx = tx - fx * c, sy = ty - fy * c, sz = tz - fz * c;
-    let sl = Math.sqrt(sx * sx + sy * sy + sz * sz);
-    if (sl < 1e-6 && c < 0) { sx = fy; sy = -fx; sz = 0; sl = Math.sqrt(sx * sx + sy * sy) || 1; } // straight away from it
-    const max = HOMING.TURN * (0.5 + (0.5 * want) / HOMING.START) * DT;
-    if (sl >= 1e-6 && Math.atan2(sl, c) > max) {
-      const cs = Math.cos(max), sn = Math.sin(max) / sl;
-      dx = fx * cs + sx * sn; dy = fy * cs + sy * sn; dz = fz * cs + sz * sn;
+  // Along the floor. `goal` is the way to the goal, `way` the way it is going, and `off` the angle between them.
+  const most = (HOMING.CURVE_MOST * Math.PI) / 180;
+  const goal = Math.atan2(ty, tx);
+  let way = s > 0.5 ? Math.atan2(vel.y, vel.x) : goal;
+  let off = Math.atan2(Math.sin(goal - way), Math.cos(goal - way));
+  if (hit) {
+    // just hit: it sets off at least this far to the side it was hit towards
+    const least = Math.min(most, ((HOMING.CURVE * Math.PI) / 180) * (want / HOMING.START));
+    if (Math.abs(off) < least) {
+      off = Math.abs(off) < 0.02 ? (p.rally % 2 ? least : -least) : Math.sign(off) * least;
+      way = goal - off;
     }
   }
-  vel.x = dx * speed; vel.y = dy * speed; vel.z = dz * speed;
+  // Exactly one circle leaves this way and passes through the goal. Turning at that circle's rate now, and at every step
+  // after, keeps the ball on it: the bend stays the same all the way in. Hit away from the goal, it first comes round.
+  const a = Math.max(-most, Math.min(most, off));
+  if (Math.abs(off) > most) way += (Math.sign(off) * speed * DT) / Math.min(TURN_BACK, far / (2 * Math.sin(most)));
+  else way += (2 * Math.sin(a) * speed * DT) / Math.max(far, 6);
+  vel.x = Math.cos(way) * speed;
+  vel.y = Math.sin(way) * speed;
+  // Up and down: thrown just high enough for gravity to bring it down a little before the goal.
+  const along = far * (Math.abs(a) < 0.01 ? 1 : a / Math.sin(a)); // the way still to go, round the circle
+  const time = Math.max(0.05, (along * (1 - Math.min(0.95, HOMING.LANDS / far))) / Math.max(speed, 1));
+  const up = (HOMING.HEIGHT - pos.z) / time - (rules.gravity * HOMING.DIP * time) / 2;
+  vel.z += Math.max(-1, Math.min(1, up - vel.z));
 }
+const TURN_BACK = 1500 * CM; // hit away from the goal, it comes round in a circle of this size
 
 // The ball came down on the floor at `speed`, last touched by `team`. Returns the tile it broke, or -1.
 export function landBall(p: Play, pos: V3, speed: number, team: 0 | 1): number {
